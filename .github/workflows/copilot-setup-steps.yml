@@ -1,0 +1,47 @@
+name: "Copilot Setup Steps"
+
+# Prepares the environment for the Copilot cloud agent: Python 3.12 venv for the vendored Engine math SDK and a
+# prebuilt Rust optimiser. Runs automatically when Copilot starts; can also be run by hand to test it.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/copilot-setup-steps.yml
+  pull_request:
+    paths:
+      - .github/workflows/copilot-setup-steps.yml
+
+jobs:
+  copilot-setup-steps:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Math SDK virtual environment
+        working-directory: math-sdk
+        run: |
+          python -m venv env
+          env/bin/python -m pip install --upgrade pip
+          # The '-e git+...' line re-installs the SDK from its old repository; the local copy is installed below.
+          grep -v '^-e ' requirements.txt > /tmp/requirements.txt
+          env/bin/python -m pip install -r /tmp/requirements.txt
+          env/bin/python -m pip install -e .
+          env/bin/python -c "import src, numpy, zstandard; print('math-sdk ready')"
+
+      - name: Rust optimiser build
+        working-directory: math-sdk/optimization_program
+        run: |
+          if ! command -v cargo >/dev/null 2>&1; then
+            curl -sSf https://sh.rustup.rs | sh -s -- -y
+            export PATH="$HOME/.cargo/bin:$PATH"
+          fi
+          cargo build --release

@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+math-sdk/env/
+math-sdk/games/*/library/
+math-sdk/optimization_program/target/
+.DS_Store
