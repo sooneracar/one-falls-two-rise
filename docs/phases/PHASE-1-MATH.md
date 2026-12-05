@@ -40,10 +40,12 @@ spawning (cut). Reel strips contain H1–L4 and S only.
    `k` heads, `k` in {1, 2} with tunable split. Every head from a wake has multiplier 2.
 3. Landing (gap 3): each head goes to a uniformly random cell that holds neither a Scatter nor a Head; it replaces
    the symbol in that cell.
-4. Evaluate wins (§3.4). If there is no win, go to step 8.
+4. Evaluate wins (§3.4). If there is no win, go to step 7.
 5. Explode every symbol cell that is part of a paying way; cut (remove) every head that is part of a paying way (T3).
-6. Tumble with fixed heads (§3.5).
-7. Spawn for every cut head (§3.3), land the new heads with the step-3 rule, then go back to step 4.
+   No new head lands while the chain runs.
+6. Tumble with fixed heads (§3.5), then go back to step 4.
+7. Chain over (GDD 4 as amended on 5 Dec 2026). If heads were cut in this chain, regrow them (§3.3), land the new
+   heads with the step-3 rule and go back to step 4 (a win starts a new chain). If no head was cut, go to step 8.
 8. Count Scatters on the final board (T6): exactly 4 → bonus; 5 or more → super bonus.
 9. All heads vanish at the end of the base spin (GDD 7). Heads alive when a bonus triggers are not carried into
    it (gap 4).
@@ -52,18 +54,22 @@ spawning (cut). Reel strips contain H1–L4 and S only.
 
 - 10 free spins in both. Bonus starts with 0 waiting heads (gap 1). Super starts with 3 waiting heads, each x4 (GDD 9).
 - Each free spin: draw a new board → land all waiting heads (step-3 rule) → wake check with `p_wake_fs`
-  (higher than `p_wake_base`, gap 1) adding 1–2 new x2 heads within the cap → steps 4–7 of §3.1.
+  (higher than `p_wake_base`, gap 1) adding 1–2 new x2 heads within the cap → steps 4–6 of §3.1 (cut heads leave
+  the board; nothing regrows during the spin).
 - After the tumble chain: 3 or more Scatters on the board → +5 free spins (no cap other than max win).
-- Every head alive at the end of a free spin keeps its multiplier and waits for the next free spin (GDD 8).
+- At the end of a free spin, the heads still on the board keep their multipliers and the heads cut during the spin
+  regrow (§3.3); all of them wait in the creature and land at the start of the next free spin (GDD 4, 8).
   When the bonus ends, all heads are discarded.
 
-### 3.3 Head limits and spawning (GDD 4, 6, T4)
+### 3.3 Head limits and regrowth (GDD 4, 6, T4 — amended 5 Dec 2026)
 
-- At most 8 heads alive at once (on the board plus waiting). Multiplier cap 256.
-- New multiplier = `min(2 * cut_multiplier, 256)`.
-- Process cut heads in order reel 0→5, row 0→4. `alive` = heads alive after removing all heads cut in this step,
-  plus heads already spawned in this step. For each cut head: spawn 2 if `alive + 2 <= 8`, otherwise spawn 1.
-- A wake lands `min(k, 8 - alive)` heads.
+- At most 3 heads alive at once (on the board plus waiting). Multiplier cap 64.
+- New multiplier = `min(2 * cut_multiplier, 64)`.
+- Regrowth processes the heads cut since the last regrowth in cut order (reel 0→5, row 0→4 within each step).
+  With `S` heads alive that were not cut (board and waiting) and `c` cut heads, the first `min(c, 3 - S - c)` cut
+  heads regrow as 2 heads and the others as 1 (cut heads that wait for their turn count as alive), so the total
+  never exceeds 3 and every cut head is replaced by at least one head (`rules.spawn_plan`).
+- A wake lands `min(k, 3 - alive)` heads.
 
 ### 3.4 Win evaluation — custom ways (GDD 1, 5, T1, T2)
 
@@ -102,7 +108,9 @@ including any remaining free spins.
 Use standard SDK events where they fit (reveal, winInfo, tumbleBoard, setWin, setTotalWin, freeSpinTrigger,
 updateFreeSpin, freeSpinEnd, finalWin, wincap). Add custom events in `game_events.py`:
 `headWake {count}`, `headLand {heads:[{reel,row,mult}]}`, `headCut {heads:[{reel,row,mult}]}`,
-`headSpawn {from:{reel,row,mult}, heads:[{reel,row,mult}]}`, `headsWaiting {mults:[…]}` (end of each free spin),
+`headRegrow {from:[{reel,row,mult}], mults:[…]}` (cut heads regrow: in the base game when a chain ends, followed by
+`headLand` with the new positions; in free spins at the end of the spin, followed by `headsWaiting`),
+`headsWaiting {mults:[…]}` (end of each free spin: every head that waits, survivors and regrown heads, highest first),
 `freeSpinRetrigger {added, total}`. The frontend must be able to replay any round from the events alone. Keep
 payloads minimal. Document every event (fields and one JSON example) in `docs/EVENTS.md`.
 

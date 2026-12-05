@@ -188,32 +188,35 @@ def test_gdd2_gdd1_board_is_6_by_5_with_15625_ways():
 # --------------------------------------------------------------------------------------------------------------
 
 
-def test_gdd4_cut_head_spawns_two_heads_of_double_multiplier():
-    assert spawn_plan(0, [2]) == [[4, 4]]
-    assert spawn_plan(3, [8]) == [[16, 16]]
+def test_gdd4_cut_head_regrows_as_two_heads_of_double_multiplier():
+    assert spawn_plan(0, [2]) == [[4, 4]]  # the GDD example: x2 cut -> two x4
+    assert spawn_plan(1, [8]) == [[16, 16]]
 
 
-def test_gdd6_at_eight_heads_a_cut_head_is_replaced_by_one_head_that_still_doubles():
-    assert spawn_plan(7, [2]) == [[4]]
-    assert spawn_plan(4, [2, 4, 8, 16]) == [[4], [8], [16], [32]]
+def test_gdd6_limit_is_three_heads_and_multiplier_cap_is_x64():
+    assert (MAX_HEADS, MAX_MULT) == (3, 64)
 
 
-def test_gdd6_multiplier_is_capped_at_256_and_a_256_head_stays_256():
-    assert MAX_MULT == 256
-    assert spawn_plan(0, [128]) == [[256, 256]]
-    assert spawn_plan(0, [256]) == [[256, 256]]
-    assert spawn_plan(7, [256]) == [[256]]
+def test_gdd6_at_three_heads_a_cut_head_is_replaced_by_one_head_that_still_doubles():
+    assert spawn_plan(2, [2]) == [[4]]  # 3 alive before -> one x4 replaces the cut x2
+    assert spawn_plan(0, [2, 4, 8]) == [[4], [8], [16]]
+
+
+def test_gdd6_multiplier_is_capped_at_64_and_a_64_head_stays_64():
+    assert spawn_plan(0, [32]) == [[64, 64]]
+    assert spawn_plan(0, [64]) == [[64, 64]]
+    assert spawn_plan(2, [64]) == [[64]]
 
 
 def test_t4_simultaneous_cuts_are_processed_in_order_and_the_first_ones_get_the_room():
-    assert spawn_plan(2, [2, 4, 8]) == [[4, 4], [8, 8], [16, 16]]
-    assert spawn_plan(3, [2, 4, 8]) == [[4, 4], [8, 8], [16]]
-    assert spawn_plan(4, [2, 4, 8]) == [[4, 4], [8], [16]]
-    assert spawn_plan(5, [2, 4, 8]) == [[4], [8], [16]]
+    assert spawn_plan(0, [2, 4]) == [[4, 4], [8]]  # 2 alive -> room for one extra head, the first cut gets it
+    assert spawn_plan(1, [2, 4]) == [[4], [8]]  # 3 alive -> no room
+    assert spawn_plan(1, [2]) == [[4, 4]]
+    assert spawn_plan(0, [4, 2]) == [[8, 8], [4]]  # order decides, not the multiplier
 
 
 def literal_spawn_counts(survivors, cut_count):
-    """The spawn rule exactly as the phase spec words it (can reach 9 heads)."""
+    """A naive reading that ignores the cut heads still waiting for their turn (it can exceed the head limit)."""
     alive = survivors
     counts = []
     for _ in range(cut_count):
@@ -223,7 +226,7 @@ def literal_spawn_counts(survivors, cut_count):
     return counts
 
 
-def test_gdd6_t4_spawn_never_exceeds_eight_heads_and_replaces_every_cut_head():
+def test_gdd6_t4_regrowth_never_exceeds_the_limit_and_replaces_every_cut_head():
     for alive_before in range(0, MAX_HEADS + 1):
         for cut_count in range(1, alive_before + 1):
             survivors = alive_before - cut_count
@@ -236,9 +239,9 @@ def test_gdd6_t4_spawn_never_exceeds_eight_heads_and_replaces_every_cut_head():
                 assert counts == literal
 
 
-def test_gdd6_t4_the_only_difference_to_the_literal_rule_is_where_it_would_reach_nine_heads():
-    assert literal_spawn_counts(6, 2) == [2, 1]  # 9 heads
-    assert [len(spawned) for spawned in spawn_plan(6, [2, 2])] == [1, 1]  # 8 heads
+def test_t4_cut_heads_waiting_for_their_turn_count_as_alive():
+    assert literal_spawn_counts(0, 3) == [2, 1, 1]  # the naive reading would end with 4 heads
+    assert [len(spawned) for spawned in spawn_plan(0, [2, 2, 2])] == [1, 1, 1]  # T4: 3 heads
 
 
 # --------------------------------------------------------------------------------------------------------------
@@ -295,7 +298,7 @@ def test_gdd7_t7_wake_lands_one_or_two_heads_and_never_more_than_the_cap_allows(
     assert wake_count(FixedRng([0.5]), 0.1, 0.4, alive=0) == 0  # no wake
     assert wake_count(FixedRng([0.05, 0.9]), 0.1, 0.4, alive=0) == 1
     assert wake_count(FixedRng([0.05, 0.1]), 0.1, 0.4, alive=0) == 2
-    assert wake_count(FixedRng([0.05, 0.1]), 0.1, 0.4, alive=7) == 1
+    assert wake_count(FixedRng([0.05, 0.1]), 0.1, 0.4, alive=MAX_HEADS - 1) == 1
     assert wake_count(FixedRng([0.05, 0.1]), 0.1, 0.4, alive=MAX_HEADS) == 0
 
 

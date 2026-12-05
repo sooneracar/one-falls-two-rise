@@ -12,8 +12,8 @@ HEAD = "W"
 SCATTER = "S"
 PAYING_SYMBOLS = ("H1", "H2", "H3", "H4", "L1", "L2", "L3", "L4")
 
-MAX_HEADS = 8  # GDD 6
-MAX_MULT = 256  # GDD 6
+MAX_HEADS = 3  # GDD 6 (amended 5 Dec 2026, previously 8)
+MAX_MULT = 64  # GDD 6 (amended 5 Dec 2026, previously 256)
 WAKE_MULT = 2  # GDD 3
 MIN_KIND = 3  # a way needs at least 3 reels
 
@@ -178,17 +178,16 @@ def brute_force(grid: Grid, heads: Heads, paytable: dict) -> Evaluation:
 
 
 def spawn_plan(survivors: int, cut_mults: Sequence[int]) -> List[List[int]]:
-    """Multipliers of the heads spawned by each cut head (GDD 4, 6; T4).
+    """Multipliers of the heads that regrow from each cut head (GDD 4, 6; T4).
 
-    ``cut_mults`` lists the cut heads in processing order (reel 0 to 5, row 0 to 4); ``survivors`` is the number of
-    heads that were NOT cut in this step. A cut head spawns two heads of double multiplier (capped at 256), or one
-    when the 8-head limit leaves no room for a second.
+    ``cut_mults`` lists the cut heads in cut order (step by step, reel 0 to 5 and row 0 to 4 within a step);
+    ``survivors`` is the number of heads alive that were NOT cut (on the board or waiting in the creature). A cut head
+    regrows as two heads of double multiplier (capped at MAX_MULT), or as one when the MAX_HEADS limit leaves no room
+    for a second.
 
-    The cut heads that are still waiting for their turn count as alive. With ``A`` heads alive before the step and
-    ``c`` cut, the first ``min(c, 8 - A)`` cut heads spawn two and the others one, so the total after the step is
-    ``A + min(c, 8 - A)``, never more than 8. This equals the literal "spawn 2 if alive + 2 <= 8" procedure whenever
-    that procedure stays within 8 heads; it only differs where the literal one would reach 9 (open question to the
-    owner, see the Phase 1 report).
+    The cut heads that are still waiting for their turn count as alive (T4). With ``A`` heads alive before the
+    regrowth and ``c`` cut, the first ``min(c, MAX_HEADS - A)`` cut heads regrow as two and the others as one, so the
+    total afterwards is ``A + min(c, MAX_HEADS - A)``: never more than MAX_HEADS, and every cut head is replaced.
     """
     cut_count = len(cut_mults)
     alive_before = survivors + cut_count
@@ -229,7 +228,7 @@ def land_heads(grid: Grid, heads: Heads, mults: Sequence[int], rng) -> List[Tupl
 
 
 def wake_count(rng, p_wake: float, p_two_heads: float, alive: int) -> int:
-    """Number of heads a wake lands (GDD 7, T7): 1 or 2 new heads, limited by the 8-head cap."""
+    """Number of heads a wake lands (GDD 7, T7): 1 or 2 new heads, limited by the MAX_HEADS cap."""
     if rng.random() >= p_wake:
         return 0
     wanted = 2 if rng.random() < p_two_heads else 1

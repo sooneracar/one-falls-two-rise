@@ -10,7 +10,7 @@ from src.events.events import json_ready_sym
 HEAD_WAKE = "headWake"
 HEAD_LAND = "headLand"
 HEAD_CUT = "headCut"
-HEAD_SPAWN = "headSpawn"
+HEAD_REGROW = "headRegrow"
 HEADS_WAITING = "headsWaiting"
 
 
@@ -39,9 +39,14 @@ def head_cut_event(gamestate, heads: list) -> None:
     _add(gamestate, HEAD_CUT, heads=[_head(*head) for head in heads])
 
 
-def head_spawn_event(gamestate, source: tuple, heads: list) -> None:
-    """The cut head ``source`` (reel, row, mult) is replaced by new heads of double multiplier."""
-    _add(gamestate, HEAD_SPAWN, **{"from": _head(*source), "heads": [_head(*head) for head in heads]})
+def head_regrow_event(gamestate, cut_heads: list, mults: list) -> None:
+    """Cut heads regrow (GDD 4): ``from`` lists the cut heads (reel, row, mult) in cut order, ``mults`` the
+    multipliers of the heads that grow in their place, in the same order (2 per cut head, or 1 at the head limit).
+
+    Base game: a ``headLand`` event with the new positions follows at once. Free spins: the new heads wait in the
+    creature (``headsWaiting`` follows) and land at the start of the next free spin.
+    """
+    _add(gamestate, HEAD_REGROW, **{"from": [_head(*head) for head in cut_heads], "mults": list(mults)})
 
 
 def heads_waiting_event(gamestate, mults: list) -> None:

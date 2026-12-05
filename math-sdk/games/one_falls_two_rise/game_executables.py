@@ -9,11 +9,15 @@ from game_events import (
     free_spin_trigger_event,
     head_cut_event,
     head_land_event,
-    head_spawn_event,
+    head_regrow_event,
     head_wake_event,
     heads_waiting_event,
 )
 from src.events.events import update_freespin_event
+
+# A base-game spin may repeat "chain -> regrow -> win" many times; this limit only catches a broken reel or paytable
+# setup (a spin that would never end) during simulation, it is never reached by a valid game.
+MAX_CYCLES_PER_SPIN = 10_000
 
 
 class GameExecutables(GameCalculations):
@@ -32,7 +36,7 @@ class GameExecutables(GameCalculations):
         return self.tunable("p_wake_base")
 
     def wake_creature(self) -> None:
-        """Roll the wake chance. On a wake, 1 or 2 new x2 heads land (GDD 7, T7), within the 8-head limit."""
+        """Roll the wake chance. On a wake, 1 or 2 new x2 heads land (GDD 7, T7), within the head limit."""
         count = rules.wake_count(random, self.wake_chance(), self.tunable("p_two_heads"), self.alive_heads())
         if count > 0:
             head_wake_event(self, count)
@@ -44,26 +48,46 @@ class GameExecutables(GameCalculations):
             mults, self.waiting_heads = self.waiting_heads, []
             head_land_event(self, self.land_heads(mults))
 
-    def play_chain(self) -> None:
-        """Pay the board, cut the heads and explode the symbols, tumble and spawn new heads, until no way pays.
+    def run_tumble_chain(self) -> list:
+        """One tumble chain: pay the board, cut the heads in paying ways and explode the symbols, tumble, repeat until
+        no way pays (T3, T5). Cut heads leave the board and nothing regrows during the chain (GDD 4).
 
-        The chain also ends at once when the round reaches the max win (T8): nothing is tumbled afterwards.
+        Ends at once when the round reaches the max win (T8). Returns the cut heads [(reel, row, mult)] in cut order.
         """
+        cut_in_chain = []
         while True:
             evaluation, heads = self.evaluate_board()
             if evaluation.total == 0:
-                return
+                return cut_in_chain
             self.record_win(evaluation)
             if self.evaluate_wincap():
-                return
-
+                return cut_in_chain
             cut = [(reel, row, heads[(reel, row)]) for reel, row in evaluation.cut]
-            plan = rules.spawn_plan(len(heads) - len(cut), [mult for _, _, mult in cut])
             if cut:
                 head_cut_event(self, cut)
+                cut_in_chain.extend(cut)
             self.tumble_removed_cells(evaluation.exploding, evaluation.cut)
-            for source, mults in zip(cut, plan):
-                head_spawn_event(self, source, self.land_heads(mults))
+
+    def play_chain(self) -> None:
+        """All the chains of one spin (GDD 4 as amended on 5 Dec 2026, T7).
+
+        Base game: when a chain ends, the heads cut in it regrow at once (2 per cut head, or 1 at the head limit, with
+        double multiplier) and land on random free cells; a win starts a new chain, so the cycle repeats until the new
+        heads bring no win. Free spins: the heads cut during the spin regrow at the end of the spin (``park_heads``)
+        and land at the start of the next free spin.
+        """
+        for _ in range(MAX_CYCLES_PER_SPIN):
+            cut_in_chain = self.run_tumble_chain()
+            if self.wincap_triggered or not cut_in_chain:
+                return
+            if self.gametype == self.config.freegame_type:
+                self.cut_this_spin.extend(cut_in_chain)
+                return
+            plan = rules.spawn_plan(self.alive_heads(), [mult for _, _, mult in cut_in_chain])
+            mults = [mult for group in plan for mult in group]
+            head_regrow_event(self, cut_in_chain, mults)
+            head_land_event(self, self.land_heads(mults))
+        raise RuntimeError("a base-game spin did not end: check the reel strips and the paytable")
 
     def triggered_feature(self):
         """The feature the final board of a base-game spin triggers (T6): "bonus", "super" or None."""
@@ -103,6 +127,7 @@ class GameExecutables(GameCalculations):
         update_freespin_event(self)
         self.win_manager.reset_spin_win()
         self.win_data = {}
+        self.cut_this_spin = []
 
     def retrigger_freespins(self) -> None:
         """Scatters on the board after a free spin's chain add 5 spins (GDD 8, T6)."""
@@ -112,7 +137,15 @@ class GameExecutables(GameCalculations):
             free_spin_retrigger_event(self, added)
 
     def park_heads(self) -> None:
-        """Heads alive at the end of a free spin wait in the creature for the next one (GDD 8)."""
+        """End of a free spin (GDD 4, 8; T4, T7): the heads still on the board keep their multipliers, the heads cut
+        during the spin regrow, and all of them wait in the creature for the next free spin."""
         _, heads = self.board_grid()
-        self.waiting_heads = sorted(heads.values(), reverse=True)
+        survivors = list(heads.values())
+        regrown = []
+        if self.cut_this_spin:
+            plan = rules.spawn_plan(len(survivors), [mult for _, _, mult in self.cut_this_spin])
+            regrown = [mult for group in plan for mult in group]
+            head_regrow_event(self, self.cut_this_spin, regrown)
+        self.cut_this_spin = []
+        self.waiting_heads = sorted(survivors + regrown, reverse=True)
         heads_waiting_event(self, self.waiting_heads)

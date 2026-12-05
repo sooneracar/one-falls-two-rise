@@ -1,19 +1,20 @@
 # ONE FALLS, TWO RISE — Oyun Tasarım Belgesi (GDD)
 
-Stüdyo: TessynLabs · Platform: Stake Engine (Engine) · Kurallar kilitlendi: 4 Aralık 2026
+Stüdyo: TessynLabs · Platform: Stake Engine (Engine) · Kurallar kilitlendi: 4 Aralık 2026 · Değişiklik: 5 Aralık 2026 (Kural 4 ve 6, bkz. §1a)
 
-> **Bölüm 1 ve 2, oyun sahibinin onayladığı metnin birebir kopyasıdır.** Hiçbir aşamada değiştirilemez,
-> genişletilemez, yorumla yeni özellik eklenemez. Bölüm 3, belirsiz noktaların nasıl uygulanacağını tanımlar.
-> Bölüm 4'teki değerler kural değil ayardır: matematik aşamasında önerilir ve onaya sunulur.
+> **Bölüm 1 ve 2, oyun sahibinin onayladığı metnin birebir kopyasıdır.** Yalnızca oyun sahibinin onayıyla değişir
+> (her değişiklik §1a'da eski metniyle birlikte kayıtlıdır); genişletilemez, yorumla yeni özellik eklenemez.
+> Bölüm 3, belirsiz noktaların nasıl uygulanacağını tanımlar. Bölüm 4'teki değerler kural değil ayardır:
+> matematik aşamasında önerilir ve onaya sunulur.
 
 ## 1. Kilitli kurallar (birebir)
 
 1. Izgara: 6 sütun × 5 satır. Kazançlar soldan sağa yan yana gelen sütunlarla sayılıyor (15.625 yol). Kazanan semboller patlıyor, yenileri yukarıdan düşüyor (tumble). Wild en çok bu sistemde işe yarıyor.
 2. Semboller: 8 normal sembol (4 düşük, 4 yüksek), Baş Wild ve Scatter.
 3. Baş Wild: Yaratık başını ızgaraya indiriyor. Baş wild oluyor ve üstünde x2 çarpanla başlıyor.
-4. Kes–çoğal kuralı: Baş bir kazanca katılırsa kesiliyor. Tumble bitince boyundan iki yeni baş çıkıyor, ikisi de kesilen başın çarpanının iki katını taşıyor (x2 kesildi → iki tane x4). Yeni başlar rastgele hücrelere iniyor. Kazanç olmazsa tur bitiyor.
+4. Kes–çoğal kuralı: Baş bir kazanca katılırsa kesiliyor. Tumble zinciri bitince kesilen her başın yerine boyundan iki yeni baş çıkıyor, ikisi de kesilen başın çarpanının iki katını taşıyor (x2 kesildi → iki tane x4). Ana oyunda yeni başlar hemen rastgele hücrelere iniyor; kazanç olursa zincir devam ediyor, kazanç olmazsa tur bitiyor. Bonusta yeni başlar yaratıkta bekliyor ve bir sonraki free spin'in başında iniyor.
 5. Çarpanlar: Bir kazançta birden fazla baş varsa çarpanlar toplanıyor, çarpılmıyor. Çarpılırsa max win kontrolden çıkar.
-6. Sınırlar: Aynı anda en fazla 8 baş olabiliyor. 8'e ulaşınca kesilen başın yerine tek baş çıkıyor ama çarpanı yine ikiye katlanıyor. Bir başın çarpanı en fazla x256 olabiliyor.
+6. Sınırlar: Aynı anda en fazla 3 baş olabiliyor. 3'e ulaşınca kesilen başın yerine tek baş çıkıyor ama çarpanı yine ikiye katlanıyor. Bir başın çarpanı en fazla x64 olabiliyor.
 7. Ana oyun: Her spinde düşük bir ihtimalle yaratık uyanıp 1–2 baş indiriyor. Spin bitince her şey sıfırlanıyor; bu Engine'in "her bahis bağımsız" kuralının gereği.
 8. Bonus: 4 scatter 10 free spin veriyor. Başlar ve çarpanları spinler arasında kalıyor: yaratıkta bekliyor, her spin başında yeniden iniyor. Bonus içinde 3 scatter +5 spin veriyor.
 9. Süper bonus: 5 scatter ya da satın alma ile açılıyor. Kurallar aynı, ama yaratık 3 başla ve her biri x4 çarpanla başlıyor.
@@ -26,6 +27,18 @@ Stüdyo: TessynLabs · Platform: Stake Engine (Engine) · Kurallar kilitlendi: 4
     Kesin fiyatlar matematik aşamasında çıkacak.
 11. RTP: Bütün modlar %96,50. Engine'in istediği aralık %96,0–96,70, modlar arası fark da en fazla 0,5 puan; bu ikisinin içinde kalıyor.
 12. Max win: 50.000x, ekstrem volatilite. Her modda ulaşılabilir olduğunu matematik aşamasında doğrulayacağız.
+
+## 1a. Değişiklik kaydı
+
+**5 Aralık 2026 — Kural 4 ve 6, oyun sahibinin onayıyla.** Matematik aşamasındaki simülasyonlar eski metinle dengeli
+bir matematik kurulamadığını gösterdi. Kesilen her başın yerine aynı tumble içinde yenisi geldiği için spin içinde baş
+sayısı hiç azalmıyordu: 3 baş varken düşüşlerin %97'si, 8 baş varken %99,8'i yeni kazanç getiriyor, zincir bitmiyordu.
+Ayrıca 8 baş varken tek bir değerlendirme normal ızgaranın ~1.000 katı ödüyordu. Yeni metinle yapılan ön hesapta bonus
+~100x, süper bonus ~400x fiyata oturdu ve Engine'in 7 risk kontrolü 4 modun hepsinde geçti.
+
+- Eski Kural 4: "Kes–çoğal kuralı: Baş bir kazanca katılırsa kesiliyor. Tumble bitince boyundan iki yeni baş çıkıyor, ikisi de kesilen başın çarpanının iki katını taşıyor (x2 kesildi → iki tane x4). Yeni başlar rastgele hücrelere iniyor. Kazanç olmazsa tur bitiyor."
+- Eski Kural 6: "Sınırlar: Aynı anda en fazla 8 baş olabiliyor. 8'e ulaşınca kesilen başın yerine tek baş çıkıyor ama çarpanı yine ikiye katlanıyor. Bir başın çarpanı en fazla x256 olabiliyor."
+- Not: Eski Kural 4'teki "Tumble bitince" ifadesi ilk uygulamada "her düşüşten sonra" diye yorumlanmıştı. Yeni metin bunu "tumble zinciri bitince" olarak netleştirir.
 
 ## 2. Boşluk kuralları (birebir)
 
@@ -41,10 +54,12 @@ Bölüm 1–2'nin açık bırakmadığı ama kodun bilmek zorunda olduğu noktal
 - **T1 – Başın yerine geçtiği semboller:** Baş, scatter dışındaki 8 sembolün hepsinin yerine geçer; 1. sütunda da geçer. Bir yolun ödeme yapması için içinde o sembolden en az 1 gerçek sembol bulunmalıdır. Yalnızca başlardan oluşan yol ödeme yapmaz (yoksa aynı yol 8 sembolün hepsi için ayrı ayrı ödenirdi).
 - **T2 – Kural 5'in uygulanışı:** Çarpan her kazanan yol için ayrı hesaplanır. Yolda baş varsa o yolun ödemesi, yoldaki başların çarpanlarının **toplamıyla** çarpılır (x4 + x8 = x12). Yolda baş yoksa çarpan x1'dir. Bir baş yalnızca içinden geçen yolları etkiler.
 - **T3 – Kesilme anı:** Ödeme yapan herhangi bir yolda yer alan her baş, o tumble adımında kesilir. Birden fazla kazançta yer alsa da bir kez kesilir.
-- **T4 – Aynı anda birden fazla kesim:** Kesilen başlar soldan sağa, yukarıdan aşağıya sırayla işlenir. Her biri, toplam canlı baş sayısı 8'i geçmeyecekse 2, geçecekse 1 yeni baş doğurur. Yeni başların çarpanı kesilen başınkinin 2 katıdır, en fazla x256 (x256'lık baş kesilirse yenileri de x256 olur).
+- **T4 – Yeni baş sayısı (Kural 4 ve 6):** Kesilen başlar kesilme sırasıyla işlenir (her tumble adımında soldan sağa, yukarıdan aşağıya). Sayımda o anda yaşayan bütün başlar dahildir: ızgarada kalanlar, yaratıkta bekleyenler ve sırası henüz gelmemiş kesik başlar. Toplam 3'ü geçmeyecekse kesilen baş 2, geçecekse 1 yeni baş doğurur. Böylece toplam hiçbir zaman 3'ü geçmez ve kesilen her başın yerine en az bir baş çıkar. Yeni başların çarpanı kesilen başınkinin 2 katıdır, en fazla x64 (x64'lük baş kesilirse yenileri de x64 olur).
 - **T5 – Sabit başlar ve düşme (Boşluk kuralı 2):** Kesilmeyen başlar yerinde kalır. Aynı sütundaki diğer semboller başların hücrelerini atlayarak aşağı düşer; sütunun en üstte kalan boş hücrelerine yeni semboller gelir. Kesilen başın hücresi normal boş hücre gibi davranır.
 - **T6 – Scatter:** Scatter ödeme yapmaz, patlamaz, ızgarada kalır. Sayım tumble zinciri bittiğinde ızgaradaki scatter sayısına göre yapılır: ana oyunda 4 scatter → bonus (10 free spin); 5 ya da daha fazla → süper bonus (10 free spin, Kural 9: "kurallar aynı"); bonus ve süper bonus içinde 3 ya da daha fazla → +5 spin.
-- **T7 – Başların iniş zamanı:** Ana oyunda yaratık, spinin ilk ızgarası geldikten sonra ve kazanç hesabından önce uyanır; inen her baş x2'dir. Bonusta her free spin şöyle ilerler: yeni ızgara gelir → bekleyen başlar rastgele hücrelere iner → yaratığın uyanma şansı uygulanır (1–2 yeni x2 baş, 8 sınırı içinde) → kazanç hesabı ve tumble zinciri. Bonus bitince başlar silinir.
+- **T7 – Zamanlama (Kural 4, 7, 8):**
+  - Ana oyun: ilk ızgara → yaratığın uyanma şansı (1–2 x2 baş, 3 sınırı içinde) → tumble zinciri: ödeyen yollardaki başlar kesilip ızgaradan çıkar, zincir sürerken yeni baş inmez → zincir bitince kesilenlerin yerine yeni başlar rastgele hücrelere iner → kazanç olursa yeni bir zincir başlar; bu döngü yeni başlar kazanç getirmeyene kadar sürer → spin biter, başlar silinir.
+  - Bonus: yeni ızgara → yaratıkta bekleyen başlar rastgele hücrelere iner → yaratığın uyanma şansı (1–2 yeni x2 baş, 3 sınırı içinde) → tumble zinciri: kesilen başlar ızgaradan çıkar, o spinde yeni baş inmez → spin bitince ızgarada kalan başlar ve kesilenlerin yerine çıkan yeni başlar yaratıkta bekler, bir sonraki free spin'in başında iner. Bonus bitince başlar silinir.
 - **T8 – Max win:** Turun toplam kazancı 50.000x'e ulaştığı anda kazanç 50.000x'te sabitlenir ve tur biter; kalan free spin'ler oynanmaz. Engine, max win'in oyun kurallarında yazmasını zorunlu tutar.
 - **T9 – "Ekstrem volatilite" (Kural 12):** Engine matematik yüklenirken her mod için 7 risk kontrolü yapar (volatilite, kuyruk riski, büyük kazanç sıklığı vb.). Aşılan her kontrol, oyunun izin verilen maksimum bahsini düşürür (0 ihlal: $1.000, 1 ihlal: $500, 2 ihlal: $300…). Bu yüzden "ekstrem volatilite", **her modda 7 kontrolün hepsini geçen en yüksek volatilite** olarak uygulanır.
 
@@ -54,6 +69,8 @@ Bölüm 1–2'nin açık bırakmadığı ama kodun bilmek zorunda olduğu noktal
 - Makara dizilimleri (sembol ve scatter sıklıkları), ana oyun ve free spin için.
 - Yaratığın uyanma şansları: ana oyun, ante modu (daha yüksek), free spin (ana oyundakinden yüksek); 1 baş / 2 baş oranı.
 - Bonus ve süper bonus satın alma fiyatları (~100x ve ~400x civarı; kesin değer matematikten çıkar).
+- Ödeme tablosundaki her değer 0,1'in katıdır. Çarpanlar tam sayı olduğu için böylece her kazanç 0,1x'in katı olur (Engine kuralı).
+- Başlangıç değerleri (simülasyonla ayarlanır): uyanma şansı ana oyunda ~%4, ante'de ~%15, free spin'de ~%15 (ana oyundakinden yüksek); 2 baş ihtimali ~%25; free spin makarasında scatter seyrek (yeniden tetiklenme spin başına ~%2–4).
 
 ## 5. Engine kuralları (dış kaynak, Aralık 2026)
 

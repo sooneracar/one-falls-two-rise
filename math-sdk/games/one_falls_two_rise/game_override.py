@@ -10,6 +10,8 @@ class GameStateOverride(GameExecutables):
         super().reset_book()
         # Multipliers of the heads that wait in the creature for the next free spin
         self.waiting_heads = []
+        # Heads cut during the current free spin; they regrow at the end of the spin (GDD 4)
+        self.cut_this_spin = []
 
     def assign_special_sym_function(self):
         # Heads are created with their multiplier when they land, never from a reel strip
