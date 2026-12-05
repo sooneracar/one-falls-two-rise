@@ -34,7 +34,7 @@ Stüdyo: TessynLabs · Platform: Stake Engine (Engine) · Kurallar kilitlendi: 4
 bir matematik kurulamadığını gösterdi. Kesilen her başın yerine aynı tumble içinde yenisi geldiği için spin içinde baş
 sayısı hiç azalmıyordu: 3 baş varken düşüşlerin %97'si, 8 baş varken %99,8'i yeni kazanç getiriyor, zincir bitmiyordu.
 Ayrıca 8 baş varken tek bir değerlendirme normal ızgaranın ~1.000 katı ödüyordu. Yeni metinle yapılan ön hesapta bonus
-~100x, süper bonus ~400x fiyata oturdu ve Engine'in 7 risk kontrolü 4 modun hepsinde geçti.
+~100x, süper bonus ~400x fiyata oturdu ve Engine'in risk kontrolleri 4 modun hepsinde geçti.
 
 - Eski Kural 4: "Kes–çoğal kuralı: Baş bir kazanca katılırsa kesiliyor. Tumble bitince boyundan iki yeni baş çıkıyor, ikisi de kesilen başın çarpanının iki katını taşıyor (x2 kesildi → iki tane x4). Yeni başlar rastgele hücrelere iniyor. Kazanç olmazsa tur bitiyor."
 - Eski Kural 6: "Sınırlar: Aynı anda en fazla 8 baş olabiliyor. 8'e ulaşınca kesilen başın yerine tek baş çıkıyor ama çarpanı yine ikiye katlanıyor. Bir başın çarpanı en fazla x256 olabiliyor."
@@ -61,7 +61,8 @@ Bölüm 1–2'nin açık bırakmadığı ama kodun bilmek zorunda olduğu noktal
   - Ana oyun: ilk ızgara → yaratığın uyanma şansı (1–2 x2 baş, 3 sınırı içinde) → tumble zinciri: ödeyen yollardaki başlar kesilip ızgaradan çıkar, zincir sürerken yeni baş inmez → zincir bitince kesilenlerin yerine yeni başlar rastgele hücrelere iner → kazanç olursa yeni bir zincir başlar; bu döngü yeni başlar kazanç getirmeyene kadar sürer → spin biter, başlar silinir.
   - Bonus: yeni ızgara → yaratıkta bekleyen başlar rastgele hücrelere iner → yaratığın uyanma şansı (1–2 yeni x2 baş, 3 sınırı içinde) → tumble zinciri: kesilen başlar ızgaradan çıkar, o spinde yeni baş inmez → spin bitince ızgarada kalan başlar ve kesilenlerin yerine çıkan yeni başlar yaratıkta bekler, bir sonraki free spin'in başında iner. Bonus bitince başlar silinir.
 - **T8 – Max win:** Turun toplam kazancı 50.000x'e ulaştığı anda kazanç 50.000x'te sabitlenir ve tur biter; kalan free spin'ler oynanmaz. Engine, max win'in oyun kurallarında yazmasını zorunlu tutar.
-- **T9 – "Ekstrem volatilite" (Kural 12):** Engine matematik yüklenirken her mod için 7 risk kontrolü yapar (volatilite, kuyruk riski, büyük kazanç sıklığı vb.). Aşılan her kontrol, oyunun izin verilen maksimum bahsini düşürür (0 ihlal: $1.000, 1 ihlal: $500, 2 ihlal: $300…). Bu yüzden "ekstrem volatilite", **her modda 7 kontrolün hepsini geçen en yüksek volatilite** olarak uygulanır.
+- **T9 – "Ekstrem volatilite" (Kural 12):** Engine matematik yüklenirken her mod için risk kontrolleri yapar (SDK'da 6 grup, 16 ölçü: en büyük kazanç, maliyet, volatilite, en kötü %0,1'lik turlar, kuyruk riski, büyük kazanç sıklığı). Aşılan her kontrol, oyunun izin verilen maksimum bahsini düşürür (0 ihlal: $1.000, 1 ihlal: $500, 2 ihlal: $300…). Bu yüzden "ekstrem volatilite", **her modda bütün risk kontrollerini geçen en yüksek volatilite** olarak uygulanır.
+- **T10 – Kazançların yuvarlanması (Engine kuralı):** Engine her turun ödemesini 0,1x'in katı olarak ister. Ödeme tablosu yol başına 0,01 hassasiyetle tanımlanır ve her sembol kazancı 0,1x'in katına yukarı yuvarlanır (örnek: 0,12x → 0,2x). Böylece her kazanç en az 0,1x olur ve tur toplamı her zaman 0,1x'in katıdır. Yuvarlama oyuncunun lehinedir ve RTP hesabına dahildir. Oyun kuralları ekranında belirtilir.
 
 ## 4. Ayarlar (kural değil — matematik aşamasında önerilir, onaya sunulur)
 
@@ -69,7 +70,7 @@ Bölüm 1–2'nin açık bırakmadığı ama kodun bilmek zorunda olduğu noktal
 - Makara dizilimleri (sembol ve scatter sıklıkları), ana oyun ve free spin için.
 - Yaratığın uyanma şansları: ana oyun, ante modu (daha yüksek), free spin (ana oyundakinden yüksek); 1 baş / 2 baş oranı.
 - Bonus ve süper bonus satın alma fiyatları (~100x ve ~400x civarı; kesin değer matematikten çıkar).
-- Ödeme tablosundaki her değer 0,1'in katıdır. Çarpanlar tam sayı olduğu için böylece her kazanç 0,1x'in katı olur (Engine kuralı).
+- Ödeme tablosu yol başına 0,01 hassasiyetle tanımlanır; sembol kazançları T10'a göre 0,1x'in katına yukarı yuvarlanır. (6×5 ızgarada 8 sembol her spinde ortalama 7–8 kazanan yol ürettiği için yol başına en az 0,1'lik bir tablo, en düşük hâlinde bile oyunu fazla ödetiyordu.)
 - Başlangıç değerleri (simülasyonla ayarlanır): uyanma şansı ana oyunda ~%4, ante'de ~%15, free spin'de ~%15 (ana oyundakinden yüksek); 2 baş ihtimali ~%25; free spin makarasında scatter seyrek (yeniden tetiklenme spin başına ~%2–4).
 
 ## 5. Engine kuralları (dış kaynak, Aralık 2026)

@@ -21,6 +21,7 @@ from rules import (
     land_heads,
     retrigger_spins,
     spawn_plan,
+    symbol_win,
     tumble_column,
     wake_count,
 )
@@ -174,6 +175,34 @@ def test_t3_t4_cut_heads_come_in_reel_then_row_order_and_scatters_never_explode(
     assert result.cut == sorted(result.cut)
     assert result.exploding == [(0, 0), (2, 0)]
     assert all(grid[reel][row] != SCATTER for reel, row in result.exploding)
+
+
+def test_t10_symbol_wins_are_rounded_up_to_a_multiple_of_0_1():
+    assert symbol_win(0.03, 1) == 0.1  # any positive win pays at least 0.1x
+    assert symbol_win(0.03, 4) == 0.2  # 0.12 -> 0.2
+    assert symbol_win(0.05, 2) == 0.1  # exactly 0.1 stays 0.1
+    assert symbol_win(0.01, 10) == 0.1 and symbol_win(0.01, 11) == 0.2
+    assert symbol_win(0.2, 3) == 0.6  # multiples of 0.1 are unchanged
+    assert symbol_win(0.07, 1000) == 70.0  # integer arithmetic, no floating-point drift
+    assert symbol_win(0.5, 0) == 0.0
+
+
+SMALL_PAYTABLE = {key: round(value / 10, 2) for key, value in TEST_PAYTABLE.items()}  # 0.01 .. 1.0 per way
+
+
+def test_t10_rounding_applies_per_symbol_win_and_the_total_stays_a_multiple_of_0_1():
+    grid, heads = parse_board(board_with("H1 H1 H1 S S S", "H1 H1 S S S S"))  # 2 x 2 x 1 = 4 ways of H1
+    result = evaluate(grid, heads, SMALL_PAYTABLE)
+    assert SMALL_PAYTABLE[(3, "H1")] == 0.1 and result.wins[0]["win"] == 0.4
+    grid, heads = parse_board(board_with("L4 L4 L4 S S S", "L4 L4 S S S S"))  # 4 ways x 0.01 = 0.04 -> 0.1
+    result = evaluate(grid, heads, SMALL_PAYTABLE)
+    assert result.wins[0]["win"] == 0.1 and result.total == 0.1
+    rng = random.Random(5)
+    for index in range(300):
+        grid, heads = random_board(rng, POOLS[index % len(POOLS)])
+        fast, slow = evaluate(grid, heads, SMALL_PAYTABLE), brute_force(grid, heads, SMALL_PAYTABLE)
+        assert summary(fast) == summary(slow) and fast.total == slow.total
+        assert round(fast.total * 10) == pytest.approx(fast.total * 10, abs=1e-9)
 
 
 def test_gdd2_gdd1_board_is_6_by_5_with_15625_ways():

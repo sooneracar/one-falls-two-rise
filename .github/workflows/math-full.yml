@@ -1,0 +1,87 @@
+name: Math full run
+
+# Full-size math pipeline for ONE FALLS, TWO RISE: simulate the books, optimise the lookup tables (Rust), analyse them
+# and run the Studio format and risk checks. Uploads the publish files and the reports as an artifact. Run by hand.
+on:
+  workflow_dispatch:
+    inputs:
+      base:
+        description: "base-game books"
+        default: "200000"
+      ante:
+        description: "ante-mode books"
+        default: "200000"
+      bonus:
+        description: "bonus-buy books"
+        default: "50000"
+      super:
+        description: "super-bonus-buy books"
+        default: "50000"
+
+jobs:
+  math:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Math SDK virtual environment
+        working-directory: math-sdk
+        run: |
+          python -m venv env
+          env/bin/python -m pip install --upgrade pip
+          grep -v '^-e ' requirements.txt > /tmp/requirements.txt
+          env/bin/python -m pip install -r /tmp/requirements.txt pytest
+          env/bin/python -m pip install -e .
+
+      - name: Rust optimiser build
+        working-directory: math-sdk/optimization_program
+        run: |
+          if ! command -v cargo >/dev/null 2>&1; then
+            curl -sSf https://sh.rustup.rs | sh -s -- -y
+            echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+            export PATH="$HOME/.cargo/bin:$PATH"
+          fi
+          cargo build --release
+
+      - name: Game tests
+        working-directory: math-sdk
+        run: env/bin/python -m pytest games/one_falls_two_rise/tests -q
+
+      - name: Simulate, optimise, analyse, check
+        working-directory: math-sdk
+        run: >
+          env/bin/python -u games/one_falls_two_rise/run.py
+          --base ${{ inputs.base }} --ante ${{ inputs.ante }} --bonus ${{ inputs.bonus }} --super ${{ inputs.super }}
+          --threads 2 --rust-threads 2 | tee run.log
+
+      - name: Reports
+        working-directory: math-sdk
+        run: |
+          env/bin/python games/one_falls_two_rise/tools/lut_report.py | tee lut_report.txt
+          env/bin/python games/one_falls_two_rise/tools/natural_stats.py | tee natural_stats.txt
+          env/bin/python games/one_falls_two_rise/tools/natural_stats.py --spins 200000 | tee -a natural_stats.txt
+          # Rounds after the pipeline: the RTP test reads the optimised lookup tables
+          env/bin/python -m pytest games/one_falls_two_rise/tests -q
+
+      - name: Upload publish files and reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: one-falls-two-rise-math
+          path: |
+            math-sdk/games/one_falls_two_rise/library/publish_files/
+            math-sdk/games/one_falls_two_rise/library/stats_summary.json
+            math-sdk/games/one_falls_two_rise/library/statistics/
+            math-sdk/run.log
+            math-sdk/lut_report.txt
+            math-sdk/natural_stats.txt
+            docs/reports/PHASE-1-MATH-RAPOR.md
+          if-no-files-found: warn

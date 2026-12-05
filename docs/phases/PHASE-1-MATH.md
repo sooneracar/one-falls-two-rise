@@ -132,7 +132,7 @@ probabilities may differ, mechanics never.
 
 Paytable (kinds 3–6, order H1 > H2 > H3 > H4 > L1 > L2 > L3 > L4), base and free-spin reel strips, `p_wake_base`,
 `p_wake_ante`, `p_wake_fs`, the 1-head/2-head split and the buy prices. Constraints: RTP 0.965 in every mode;
-base standard deviation >= 0.6; volatility as high as possible while every mode passes all 7 Studio risk checks
+base standard deviation >= 0.6; volatility as high as possible while every mode passes all Studio risk checks
 (T9). The owner gave no hit-rate or bonus-frequency targets: propose values and explain them in the report.
 
 ## 6. Buy prices
@@ -145,9 +145,12 @@ report it in the pull request instead of changing rules or mechanics: prices are
 
 - Keep the whole pipeline under about 25 minutes on a 2-core runner. Suggested sims: base 20k, ante 20k,
   bonus 5k, super 5k (raise them if the run is fast).
-- Pipeline: run_sims → generate_configs → optimisation (Rust) for all 4 modes → analysis → format checks
-  (`utils.rgs_verification.execute_all_tests`).
-- Required result: no submission issues, "Risk checks: 7 of 7 pass" for every mode, max base bet $1,000.
+- Pipeline: run_sims → generate_configs → lookup-table weights for all 4 modes → analysis → format checks
+  (`utils.rgs_verification.execute_all_tests`). Weights (decided in this phase, see the report): `natural`
+  (default) keeps each book's simulated chance inside its criterion and tilts it just enough to hit the targets;
+  the SDK's Rust optimiser stays available (`run.py --weights optimizer`).
+- Required result: no submission issues, every Studio risk check passing in every mode ("Risk checks: 6 of 6 pass" in
+  the vendored SDK), max base bet $1,000.
   If this cannot be reached without breaking a rule, stop and explain in the pull request.
 - Add `.github/workflows/math-full.yml` (`workflow_dispatch`, sim counts as inputs, defaults base 200k, ante 200k,
   bonus 50k, super 50k) that runs the same pipeline at full size and uploads `publish_files` and the report as an
@@ -156,10 +159,10 @@ report it in the pull request instead of changing rules or mechanics: prices are
 
 ## 8. Tests (pytest, deterministic, seeded)
 
-At least one test for every GDD rule 1–12, gap rule 1–4 and clarification T1–T9, including:
+At least one test for every GDD rule 1–12, gap rule 1–4 and clarification T1–T10, including:
 - closed-form ways vs brute force (§3.4); a heads-only way pays nothing; a head on reel 0 substitutes for any
   symbol; x4 + x8 on one way = x12; a head affects only the ways through it;
-- cut → two heads at double multiplier; at 8 heads → one head, still doubled; x256 stays x256; simultaneous cut order;
+- cut → two heads at double multiplier; at 3 heads → one head, still doubled; x64 stays x64; simultaneous cut order;
 - tumble with fixed heads (exact column before/after); heads never land on Scatter or Head cells;
 - base: heads cleared after the spin and never carried into a bonus; bonus starts with no heads; heads persist and
   re-land between free spins; super starts with 3 heads at x4; 4 Scatters → bonus, 5+ → super, 3+ in a bonus → +5;

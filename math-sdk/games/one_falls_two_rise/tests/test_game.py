@@ -101,7 +101,8 @@ def test_gdd4_base_cut_head_regrows_only_when_the_chain_ends_and_lands_at_once()
     )
     gamestate.play_chain()
 
-    assert gamestate.win_manager.running_bet_win == pytest.approx(2 * pay(3, "H1"))
+    # 1 way through the x2 head = 2 multiplied ways (T2); each symbol win is rounded up to 0.1x (T10)
+    assert gamestate.win_manager.running_bet_win == pytest.approx(rules.symbol_win(pay(3, "H1"), 2))
     assert [event["heads"] for event in events(gamestate, "headCut")] == [[padded(1, 0, 2)]]
     regrow = events(gamestate, "headRegrow")
     assert [(event["from"], event["mults"]) for event in regrow] == [([padded(1, 0, 2)], [4, 4])]
@@ -133,7 +134,9 @@ def test_gdd4_gdd6_base_regrown_heads_that_win_start_a_new_chain_and_regrow_with
         ([padded(1, 4, 4), padded(2, 4, 4)], [8, 8, 8]),  # chain 2: two x4 cut, 3-head limit -> 2 + 1 heads of x8
     ]
     # chain 2 paid H2 on reels 0-2 through the two x4 heads: 4 + 4 = x8 (T2)
-    assert gamestate.win_manager.running_bet_win == pytest.approx(2 * pay(3, "H1") + 8 * pay(3, "H2"))
+    assert gamestate.win_manager.running_bet_win == pytest.approx(
+        rules.symbol_win(pay(3, "H1"), 2) + rules.symbol_win(pay(3, "H2"), 8)
+    )
     assert board_heads(gamestate) == {(5, 0): 8, (5, 1): 8, (5, 2): 8}
     assert len(board_heads(gamestate)) <= rules.MAX_HEADS
 
@@ -238,14 +241,52 @@ def test_gap1_gdd9_gap4_bonus_starts_without_heads_super_with_three_x4_and_base_
         assert gamestate.tot_fs == rules.FREE_SPINS == 10
 
 
+def scatter_board(count):
+    cells = ["S" if index < count else "L1" for index in range(6)]
+    return f"""
+        {" ".join(cells)}
+        L2 L3 L4 L2 L3 L4
+        L3 L4 L2 L3 L4 L2
+        L4 L2 L3 L4 L2 L3
+        L2 L3 L4 L2 L3 L4
+        """
+
+
+def test_t6_each_feature_criterion_plays_only_its_own_feature():
+    """Books: the bonus criterion only keeps rounds that end with exactly 4 Scatters, the super criterion 5 or more."""
+    expected = {
+        ("base", "freegame"): {4: True, 5: False, 6: False},
+        ("base", "superfreegame"): {4: False, 5: True, 6: True},
+        ("ante", "freegame"): {4: True, 5: False, 6: False},
+        ("bonus", "freegame"): {4: True, 5: False, 6: False},
+        ("super", "freegame"): {4: False, 5: True, 6: True},
+        ("base", "basegame"): {4: False, 5: False, 6: False},
+    }
+    for (betmode, criteria), by_count in expected.items():
+        for count, allowed in by_count.items():
+            gamestate = make_state(betmode=betmode, criteria=criteria)
+            set_board(gamestate, scatter_board(count))
+            assert gamestate.triggered_feature() == ("bonus" if count == 4 else "super")
+            assert gamestate.feature_allowed() is allowed, (betmode, criteria, count)
+
+
+def test_books_never_hold_a_feature_round_that_pays_nothing():
+    for betmode, criteria in (("base", "freegame"), ("base", "superfreegame"), ("bonus", "freegame")):
+        for final_win, repeat in ((0.0, True), (12.3, False)):
+            gamestate = make_state(betmode=betmode, criteria=criteria)
+            gamestate.triggered_freegame, gamestate.final_win, gamestate.repeat = True, final_win, False
+            gamestate.check_repeat()
+            assert gamestate.repeat is repeat, (betmode, criteria, final_win)
+
+
 # --------------------------------------------------------------------------------------------------------------
 # Max win (GDD 12, T8)
 # --------------------------------------------------------------------------------------------------------------
 
 
-def test_gdd12_t8_the_round_stops_at_the_max_win_and_pays_exactly_50000x():
-    config = GameConfig()
-    config.paytable = {key: value * 1_000_000 for key, value in config.paytable.items()}
+def test_gdd12_t8_the_round_stops_at_the_max_win_and_pays_exactly_50000x(monkeypatch):
+    config = GameConfig()  # the config is a singleton: monkeypatch restores the real paytable after the test
+    monkeypatch.setattr(config, "paytable", {key: 100_000.0 for key in config.paytable})
     gamestate = make_state(config=config)
     set_board(
         gamestate,
@@ -285,6 +326,10 @@ def test_gap1_gdd10_wake_chances_free_spins_and_ante_above_the_base_game():
     assert CONFIG.p_wake_base < CONFIG.p_wake_ante < 1
 
 
-def test_every_pay_is_a_multiple_of_0_1_so_every_win_is_too():
+def test_t10_paytable_values_have_at_most_two_decimals_and_symbol_wins_are_multiples_of_0_1():
     for value in CONFIG.paytable.values():
-        assert round(value * 10) == pytest.approx(value * 10, abs=1e-9) and value >= 0.1
+        assert value >= 0.01 and round(value * 100) == pytest.approx(value * 100, abs=1e-9)
+    for (kind, symbol), value in CONFIG.paytable.items():
+        for count in (1, 3, 7, 25, 1536):
+            win = rules.symbol_win(value, count)
+            assert win >= 0.1 and round(win * 10) == pytest.approx(win * 10, abs=1e-9)

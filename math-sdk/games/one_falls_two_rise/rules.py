@@ -24,6 +24,7 @@ SUPER_SCATTERS = 5  # T6
 RETRIGGER_SCATTERS = 3  # GDD 8
 SUPER_START_HEADS = 3  # GDD 9
 SUPER_START_MULT = 4  # GDD 9
+WIN_STEP_CENTS = 10  # T10: every symbol win is a multiple of 0.1x (Engine payouts come in steps of 10 hundredths)
 
 Cell = Tuple[int, int]
 Grid = List[List[str]]
@@ -44,6 +45,14 @@ def _prod(values) -> int:
     for value in values:
         result *= value
     return result
+
+
+def symbol_win(pay: float, count: int) -> float:
+    """Win of one symbol (T10): paytable value per way (at most 2 decimals) times ``count`` (multiplied ways),
+    rounded UP to a multiple of 0.1x. Computed in integer hundredths, so there is no floating-point drift; every
+    positive win is at least 0.1x and every round total stays a multiple of 0.1x (Engine payout rule)."""
+    cents = int(round(pay * 100)) * count
+    return ((cents + WIN_STEP_CENTS - 1) // WIN_STEP_CENTS) * WIN_STEP_CENTS / 100
 
 
 def evaluate(grid: Grid, heads: Heads, paytable: dict) -> Evaluation:
@@ -105,8 +114,8 @@ def evaluate(grid: Grid, heads: Heads, paytable: dict) -> Evaluation:
                 "symbol": symbol,
                 "kind": kind,
                 "ways": ways,
-                "win": round(pay * multiplied_ways, 2),
-                "win_without_mult": round(pay * ways, 2),
+                "win": symbol_win(pay, multiplied_ways),
+                "win_without_mult": symbol_win(pay, ways),
                 "positions": positions,
             }
         )
@@ -163,8 +172,8 @@ def brute_force(grid: Grid, heads: Heads, paytable: dict) -> Evaluation:
                 "symbol": symbol,
                 "kind": kind,
                 "ways": ways,
-                "win": round(pay * multiplied_ways, 2),
-                "win_without_mult": round(pay * ways, 2),
+                "win": symbol_win(pay, multiplied_ways),
+                "win_without_mult": symbol_win(pay, ways),
                 "positions": sorted(symbol_cells | head_cells),
             }
         )

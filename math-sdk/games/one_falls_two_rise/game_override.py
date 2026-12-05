@@ -31,5 +31,10 @@ class GameStateOverride(GameExecutables):
             if self.criteria == "basegame" and self.final_win == 0:
                 self.repeat = True
 
+            # A feature round in the books always pays something: a 0x bonus (about 2 % of bonuses with all weights
+            # 1) is left out, so the zero-win weight never lands on a feature (a probability choice, not a mechanic)
+            if self.get_current_distribution_conditions()["force_freegame"] and self.final_win == 0:
+                self.repeat = True
+
         self.repeat_count += 1
         self.check_current_repeat_count()

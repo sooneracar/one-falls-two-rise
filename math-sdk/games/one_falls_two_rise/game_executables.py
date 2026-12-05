@@ -96,9 +96,13 @@ class GameExecutables(GameCalculations):
         return rules.feature_for_scatters(self.count_special_symbols("scatter"))
 
     def feature_allowed(self) -> bool:
-        """Only rounds of a criterion that asks for a feature may play one (buy modes also fix the Scatter count)."""
+        """Only rounds of a criterion that asks for a feature may play one. A criterion may also fix which feature
+        ("feature": "bonus" / "super") or the exact Scatter count on the final board ("final_scatters")."""
         conditions = self.get_current_distribution_conditions()
         if not conditions["force_freegame"]:
+            return False
+        required_feature = conditions.get("feature")
+        if required_feature is not None and required_feature != self.triggered_feature():
             return False
         required = conditions.get("final_scatters")
         return required is None or required == self.count_special_symbols("scatter")
