@@ -240,10 +240,26 @@ button:not(:disabled):active { transform: scale(0.94); }
   align-items: center;
   justify-content: center;
   gap: 3vmin;
-  background: #050807;
+  background: #050807 url(../assets/img/scene/bg_desktop.webp) center / cover no-repeat;
+  box-shadow: inset 0 0 0 100vmax rgba(0, 0, 0, 0.7);
   z-index: 10;
 }
+@media (orientation: portrait) { #loading { background-image: url(../assets/img/scene/bg_phone.webp); } }
 #loading img { width: min(60vw, 70vh); }
+/* loading bar: the gold ribbon (raster) is revealed inside the plate as the game loads */
+#load-bar {
+  position: relative;
+  width: min(70vw, 80vh);
+  height: min(9vw, 10vh);
+  background: url(../assets/img/ui/plate_wide_thin.webp) center / 100% 100% no-repeat;
+}
+#load-fill {
+  position: absolute;
+  inset: 22% 6%;
+  background: url(../assets/img/ui/ribbon_gold.webp) center / 100% 100% no-repeat;
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 0.25s linear;
+}
 #load-text { font-size: max(14px, 2.6vmin); letter-spacing: 0.4em; color: #d8c48f; }
 #loading.done { display: none; }
 

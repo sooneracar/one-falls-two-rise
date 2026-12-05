@@ -255,6 +255,13 @@ export class UI {
     $('load-text').textContent = text;
   }
 
+  /** Loading bar, 0..1. */
+  progress(k) {
+    const pct = Math.round(Math.max(0, Math.min(1, k)) * 100);
+    $('load-fill').style.clipPath = `inset(0 ${100 - pct}% 0 0)`;
+    $('load-text').textContent = `LOADING ${pct}%`;
+  }
+
   /** Start screen: the game's three ideas and a start button; resolves when the player starts. */
   splash() {
     return new Promise((resolve) => {
