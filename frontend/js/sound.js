@@ -11,6 +11,7 @@
 
 const BASE = 'assets/audio/';
 const JITTER = { s02: 0.03, s04: 0.03, s07: 0.03 }; // playback rate varies by +-3 % (sound set notes)
+const AMBIENCE = 0.35; // cave ambience level (about -9 dB), so the music leads
 
 function canOpus() {
   try {
@@ -121,7 +122,8 @@ class Sound {
     if (!this.started || this.bed || !this.entries.s24_cave_ambience_loop) return;
     this.bed = true;
     this.load('s24_cave_ambience_loop').then(() => {
-      if (!this.ambience) this.ambience = this.startLoop('s24_cave_ambience_loop', this.sfxBus, 3);
+      // the cave stays a quiet bed under the music (owner's note: the cave was louder than the music)
+      if (!this.ambience) this.ambience = this.startLoop('s24_cave_ambience_loop', this.sfxBus, 3, AMBIENCE);
     });
     this.music(this.wanted, 3);
   }
@@ -219,7 +221,7 @@ class Sound {
   }
 
   /** Loop between the manifest loop points, with a fade-in. Returns {stop(fade)} or null if not loaded yet. */
-  startLoop(name, bus, fadeIn = 0.05) {
+  startLoop(name, bus, fadeIn = 0.05, volume = 1) {
     const buffer = this.decoded.get(name);
     if (!buffer || !this.ctx) {
       this.load(name);
@@ -234,7 +236,7 @@ class Sound {
     src.loopEnd = e.loop_end_s ?? buffer.duration;
     const gain = c.createGain();
     gain.gain.setValueAtTime(0, c.currentTime);
-    gain.gain.linearRampToValueAtTime(1, c.currentTime + fadeIn);
+    gain.gain.linearRampToValueAtTime(volume, c.currentTime + fadeIn);
     src.connect(gain);
     gain.connect(bus || this.sfxBus);
     src.start(c.currentTime, src.loopStart);
