@@ -16,8 +16,8 @@ before approving the next one.
    "Sahibine sorular" and keep every locked rule true. Purely internal implementation choices (data structures,
    file layout, performance) are yours to make; document them briefly.
 4. **Engine compliance.** Every mode: RTP 96.50% (allowed 96.0–96.70%, max 0.5 point difference between modes),
-   max win 50,000x reachable, cheapest mode exactly 1x, base game standard deviation >= 0.6, and all seven Studio
-   risk checks in `math-sdk/utils/rgs_verification.py` passing (each failure lowers the maximum bet). Games are
+   max win 50,000x reachable, cheapest mode exactly 1x, base game standard deviation >= 0.6, and all Studio risk
+   checks in `math-sdk/utils/rgs_verification.py` passing (6 groups) (each failure lowers the maximum bet). Games are
    stateless: no jackpots, gamble features, continuation or early cash-out.
 5. **Language.** Code, comments and commit messages in English. Pull request descriptions, reports and questions
    for the owner in Turkish: plain, short, no jargon.
