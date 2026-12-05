@@ -343,7 +343,15 @@ button:not(:disabled):active { transform: scale(0.94); }
 .card-buy.ghost { opacity: 0.75; }
 
 /* ---- start screen (raster art only: logo, head, wild, scatter, plates) ---- */
-#splash { flex-direction: column; gap: 26px; background: rgba(0, 0, 0, 0.8); transition: opacity 0.35s; }
+#splash {
+  flex-direction: column;
+  gap: 26px;
+  /* covers the game completely (no ghost logo or buttons behind it): the game's own background, darkened */
+  background: #050807 url(../assets/img/scene/bg_desktop.webp) center / cover no-repeat;
+  box-shadow: inset 0 0 0 4000px rgba(0, 0, 0, 0.55);
+  transition: opacity 0.35s;
+}
+.portrait #splash { background-image: url(../assets/img/scene/bg_phone.webp); }
 #splash.leaving { opacity: 0; }
 .splash-logo { width: 460px; filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.8)); }
 .portrait .splash-logo { width: 640px; }
