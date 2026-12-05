@@ -1,0 +1,56 @@
+{
+ "m1_base_loop": {
+  "role": "base game music",
+  "loop": true,
+  "loop_s": 85.3333,
+  "samples_total": 4105600,
+  "sample_rate": 48000,
+  "loop_start_sample": 4800,
+  "loop_end_sample": 4100800,
+  "loop_start_s": 0.1,
+  "loop_end_s": 85.433333,
+  "bpm": 90.0,
+  "bars": 32,
+  "key": "D minor",
+  "lufs": -20.0,
+  "files": [
+   "webm/m1_base_loop.webm",
+   "mp3/m1_base_loop.mp3"
+  ],
+  "true_peak_dbtp_decoded": -8.64
+ },
+ "m2_bonus_loop": {
+  "role": "free spins music",
+  "loop": true,
+  "loop_s": 74.4786,
+  "samples_total": 3584573,
+  "sample_rate": 48000,
+  "loop_start_sample": 4800,
+  "loop_end_sample": 3579773,
+  "loop_start_s": 0.1,
+  "loop_end_s": 74.578604,
+  "bpm": 125.67,
+  "bpm_note": "tempo drifts 124.9 -> 126.3 BPM inside the loop",
+  "bars": 39,
+  "key": "D minor",
+  "lufs": -19.0,
+  "files": [
+   "webm/m2_bonus_loop.webm",
+   "mp3/m2_bonus_loop.mp3"
+  ],
+  "true_peak_dbtp_decoded": -7.33
+ },
+ "m3_win_sting": {
+  "role": "win sting",
+  "loop": false,
+  "duration_s": 11.6,
+  "samples_total": 556800,
+  "sample_rate": 48000,
+  "lufs": -16.0,
+  "files": [
+   "webm/m3_win_sting.webm",
+   "mp3/m3_win_sting.mp3"
+  ],
+  "true_peak_dbtp_decoded": -3.35
+ }
+}

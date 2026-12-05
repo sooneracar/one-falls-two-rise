@@ -6,6 +6,7 @@ import { Player } from './player.js';
 import { Scene } from './scene.js';
 import { UI } from './ui.js';
 import { MICRO, formatMoney } from './format.js';
+import { sound } from './sound.js';
 
 const params = readParams();
 const scene = new Scene();
@@ -23,7 +24,7 @@ const state = {
 const ui = new UI({
   spin: () => {
     if (state.autoLeft > 0) stopAuto();
-    else if (state.busy) scene.hurry(); // Space during a round: skip the count-up or speed up the rest
+    else if (state.busy) scene.skip(); // Space during a round: a count-up or a feature card jumps to its end
     else spin('base');
   },
   betDown: () => changeBet(-1),
@@ -35,6 +36,10 @@ const ui = new UI({
     showBet();
   },
   buy: (mode) => spin(mode),
+  toggleSound: () => {
+    sound.setEnabled(!sound.enabled);
+    ui.setSound(sound.enabled);
+  },
   autoplay: (n) => startAuto(n),
   stopAuto: () => stopAuto(),
 });
@@ -97,6 +102,7 @@ async function spin(mode) {
   }
   state.busy = true;
   ui.lock(true);
+  if (mode === 'base') sound.play('s01'); // a bought feature has its own confirm sound (ui.js)
   try {
     const response = await rgs.play(state.bet, real.toUpperCase());
     setBalance(response.balance);
@@ -147,11 +153,13 @@ async function startReplay() {
 }
 
 async function boot() {
+  sound.prepare(); // a touch while the game loads already unlocks audio
   ui.loading('LOADING');
   scene.onLayout = (layout) => ui.fit(layout);
   window.addEventListener('resize', () => { if (!scene.app) ui.fit(); });
   await scene.init(document.getElementById('game'));
   ui.loaded();
+  sound.init(); // loads in the background; audio starts with the first touch
   if (params.replay) {
     try {
       await startReplay();

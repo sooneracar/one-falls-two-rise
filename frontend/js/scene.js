@@ -2,9 +2,10 @@
 // symbols, heads with their multiplier tags, free-spin counter, banners and celebrations. The book events drive
 // everything (player.js); every round method returns a Promise that resolves when its animation is done.
 //
-// Timing: durations are written for normal speed and scaled by fx.js (clock.k) when an animation is created: turbo,
-// and "hurry" (a tap on the game, or Space, during a round) make the rest of the round faster. Ambient life (mist,
-// embers, eye glow) runs on real time. A tap during a count-up or a feature card jumps to its end.
+// Timing: durations are written for normal speed and scaled by fx.js (clock.k) when an animation is created; only
+// turbo changes the speed. Ambient life (mist, embers, eye glow) runs on real time. A tap (or Space) during a count-up
+// or a feature card jumps to its end; a tap anywhere else changes nothing (owner's note: the bonus seemed to speed up
+// by itself after a tap).
 // Raster art only (OFTR_assets_v1); Pixi Graphics is used for masks only.
 
 import { Application, Assets, Container, FillGradient, Graphics, NineSliceSprite, Sprite, Text } from '../vendor/pixi.esm.js';
@@ -13,6 +14,7 @@ import { currentLayout } from './layout.js';
 import { formatMoney, formatMult } from './format.js';
 import { A, Particles, Shaker, clock, countUp, grey, rand, wait } from './fx.js';
 import { Creature } from './creature.js';
+import { sound, multRate } from './sound.js';
 
 const gsap = window.gsap;
 
@@ -85,7 +87,6 @@ function goldStyle(size, extra = {}) {
 export class Scene {
   constructor() {
     this._speed = 1;
-    this.hurried = false;
     this.roundRunning = false;
     this.currency = 'USD';
     this.inFreeSpins = false;
@@ -109,21 +110,15 @@ export class Scene {
   }
 
   applySpeed() {
-    clock.k = this._speed * (this._speed >= 1 ? PACE : 1) * (this.hurried ? 0.35 : 1);
+    clock.k = this._speed * (this._speed >= 1 ? PACE : 1);
   }
 
-  /** A tap on the game (or Space) during a round: skip the count-up on screen, or play the rest of the round faster. */
-  hurry() {
-    if (this.onSkip) {
-      const skip = this.onSkip;
-      this.onSkip = null;
-      skip();
-      return;
-    }
-    if (this.roundRunning && !this.hurried) {
-      this.hurried = true;
-      this.applySpeed();
-    }
+  /** A tap on the game (or Space): a count-up or a feature card on screen jumps to its end. Nothing else. */
+  skip() {
+    if (!this.onSkip) return;
+    const skip = this.onSkip;
+    this.onSkip = null;
+    skip();
   }
 
   async init(parent) {
@@ -148,7 +143,7 @@ export class Scene {
     this.app.stage.addChild(this.bg, this.bgBonus, this.game);
     this.app.stage.eventMode = 'static';
     this.app.stage.hitArea = this.app.screen;
-    this.app.stage.on('pointerdown', () => this.hurry());
+    this.app.stage.on('pointerdown', () => this.skip());
 
     // layers, bottom to top (kept for the whole session; build() refills them)
     this.world = new Container(); // dimmed while the creature is awake or a celebration is on
@@ -465,6 +460,7 @@ export class Scene {
     c.flash = flash;
     c.dimV = 1;
     if (cell.name === HEAD) {
+      c.mult = cell.mult;
       c.tag = this.makeTag(cell.mult, this.cell);
       c.addChild(c.tag);
     }
@@ -533,8 +529,11 @@ export class Scene {
     });
   }
 
-  landed(s) {
+  landed(s, columnSound) {
+    if (columnSound) sound.play('s02');
     if (s.symbolName !== SCATTER) return;
+    this.scattersLanded = (this.scattersLanded || 0) + 1;
+    sound.play('s05', { rate: [1, 1.1225, 1.2599][Math.min(2, this.scattersLanded - 1)] });
     s.lit = true;
     A.fromTo(s.flash, { alpha: 0.9 }, { alpha: 0, duration: 0.45, ease: 'power2.out' });
     A.fromTo(s.glow, { alpha: 0.9 }, { alpha: 0.25, duration: 0.6, onComplete: () => { s.lit = false; } });
@@ -549,6 +548,7 @@ export class Scene {
    */
   async dropBoard(board, anticipation = []) {
     this.boardState = board;
+    this.scattersLanded = 0;
     const old = this.cells;
     this.cells = Array.from({ length: REELS }, () => Array(ROWS).fill(null));
     const jobs = [];
@@ -572,10 +572,14 @@ export class Scene {
         const s = this.place(r, row, board.get(r, row));
         const y = s.y;
         s.y = y - this.gridH - this.cell * 0.6;
-        jobs.push(this.fall(s, y, start + 0.08 + (ROWS - 1 - row) * 0.03, 0.3, (v) => this.landed(v)));
+        // one landing sound per column, when its bottom symbol lands first
+        jobs.push(this.fall(s, y, start + 0.08 + (ROWS - 1 - row) * 0.03, 0.3, (v) => this.landed(v, row === ROWS - 1)));
       }
     }
+    let waiting = null;
+    if (firstHold >= 0) wait(firstHold).then(() => { waiting = sound.loop('s06_scatter_anticipation_loop'); });
     await Promise.all(jobs);
+    if (waiting) waiting.stop(0.15);
   }
 
   async anticipate(reel, at, hold, first) {
@@ -627,15 +631,11 @@ export class Scene {
   async roundStart({ cost } = {}) {
     this.roundRunning = true;
     this.cost = cost || 0;
-    this.hurried = false;
-    this.applySpeed();
   }
 
   async roundEnd() {
     this.roundRunning = false;
     this.onSkip = null;
-    this.hurried = false;
-    this.applySpeed();
     if (this.dimLevel.v !== 1) this.dim(1, 0.3);
     if (this.pendingLayout) {
       await Promise.all([...this.creature.flights]);
@@ -681,6 +681,7 @@ export class Scene {
       }
     }
     if (minX === Infinity) return;
+    sound.play('s03');
     const size = Math.round(this.cell * 0.56);
     const x = Math.max(this.gridX + this.cell * 1.2, Math.min(this.gridX + this.gridW - this.cell * 1.2, (minX + maxX) / 2));
     const y = (minY + maxY) / 2;
@@ -705,6 +706,7 @@ export class Scene {
         A.to(orb, { x, y, duration: 0.26, delay: 0.06 + i * 0.05, ease: 'power2.in', onComplete: () => orb.destroy() });
       });
       await wait(0.32 + heads.length * 0.05);
+      sound.play('s13', { rate: multRate(Math.max(...heads.map((h) => h.mult || 2))) });
       this.flash(x, y, this.cell * 3, 0xffd36b, 0.35, this.labelLayer);
       this.shaker.shake(4, 0.2);
       const counter = countUp(baseMicro, amountMicro, 0.3, (v) => this.setMoney(label, v));
@@ -753,6 +755,7 @@ export class Scene {
   async tumble(moves, board) {
     this.undimAll(0.15);
     // 1) the winning symbols burst
+    sound.play('s04');
     const pops = [];
     for (const m of moves) {
       for (const row of m.removed) {
@@ -764,6 +767,7 @@ export class Scene {
     await Promise.all(pops);
     // 2) the rest falls with gravity, new symbols drop in from above (heads stay in their cells)
     const jobs = [];
+    this.scattersLanded = this.cells.flat().filter((v) => v && v.symbolName === SCATTER).length; // pitch of a new one
     for (const m of moves) {
       const column = this.cells[m.reel];
       const moved = column.slice();
@@ -773,11 +777,20 @@ export class Scene {
         if (moved[f.from] === s) moved[f.from] = null;
       }
       const col = m.reel * 0.025;
+      let sounded = false; // one landing sound per column; a Scatter that only moves down is not a new Scatter
+      const landMoved = () => {
+        if (!sounded) sound.play('s02');
+        sounded = true;
+      };
+      const landNew = (v) => {
+        this.landed(v, !sounded);
+        sounded = true;
+      };
       for (const f of m.falls) {
         const s = column[f.from];
         if (!s) continue;
         const p = this.pos(m.reel, f.to);
-        jobs.push(this.fall(s, p.y, col + (ROWS - 1 - f.to) * 0.02, 0.1 + 0.15 * Math.sqrt(f.to - f.from)));
+        jobs.push(this.fall(s, p.y, col + (ROWS - 1 - f.to) * 0.02, 0.1 + 0.15 * Math.sqrt(f.to - f.from), landMoved));
       }
       for (const e of m.enters) {
         const s = this.makeSymbol(board.get(m.reel, e.row));
@@ -785,7 +798,7 @@ export class Scene {
         s.position.set(p.x, this.gridY + (e.slot + 0.5) * this.cell);
         this.symbolLayer.addChild(s);
         moved[e.row] = s;
-        jobs.push(this.fall(s, p.y, col + 0.06 + (ROWS - 1 - e.row) * 0.02, 0.1 + 0.15 * Math.sqrt(e.row - e.slot), (v) => this.landed(v)));
+        jobs.push(this.fall(s, p.y, col + 0.06 + (ROWS - 1 - e.row) * 0.02, 0.1 + 0.15 * Math.sqrt(e.row - e.slot), landNew));
       }
       this.cells[m.reel] = moved;
     }
@@ -795,6 +808,7 @@ export class Scene {
 
   /** A head hits its cell: shake, cracked glass, sparks and dust, the neighbours jolt. */
   impact(x, y) {
+    sound.play('s09');
     const c = this.cell;
     const crack = new Sprite(this.t('fx/glass_crack.webp'));
     crack.anchor.set(0.5);
@@ -919,6 +933,8 @@ export class Scene {
 
   async freeSpinTrigger(positions, feature, total) {
     this.feature = feature;
+    sound.play(feature === 'super' ? 's16' : 's14');
+    sound.load('m2_bonus_loop'); // the bonus music decodes while the Scatters celebrate
     const scatters = positions.map((p) => this.cells[p.reel][p.row - 1]).filter(Boolean);
     for (const s of scatters) s.lit = true;
     for (const col of this.cells) for (const s of col) if (s && !scatters.includes(s)) this.setDim(s, 0.3, 0.25);
@@ -989,6 +1005,8 @@ export class Scene {
     c.alpha = 0;
     this.overlay.addChild(c);
     const spin = A.to(swirl, { rotation: Math.PI * 2, duration: 6, repeat: -1, ease: 'none' });
+    sound.play('s15');
+    sound.music('m2_bonus_loop', 1.2);
     await new Promise((resolve) => {
       A.timeline({ onComplete: resolve })
         .to(c, { alpha: 1, duration: 0.2 })
@@ -1037,6 +1055,7 @@ export class Scene {
   }
 
   async retrigger(added, total) {
+    sound.play('s17');
     const c = this.counter;
     c.label.text = c.label.text.replace(/\/ \d+/, `/ ${total}`);
     this.flash(c.x, c.y, this.layout.frame.counter.w * 1.3, 0xffd36b, 0.4);
@@ -1099,6 +1118,9 @@ export class Scene {
     const tierLabel = tierTitle ? head : line;
     this.overlay.addChild(c);
     const spin = A.to(swirl, { rotation: Math.PI * 2, duration: 8, repeat: -1, ease: 'none' });
+    if (drop) sound.play('s18'); // the feature's end panel
+    if (maxWin) sound.play('s23');
+    if (maxWin || (tierTitle && tiers.length)) sound.sting();
     c.alpha = 0;
     await new Promise((resolve) => {
       const tl = A.timeline({ onComplete: resolve }).to(c, { alpha: 1, duration: 0.15 });
@@ -1133,12 +1155,14 @@ export class Scene {
     else if (!tiers.length && timesCost >= 1) fountains.push(this.fountain(spout.x, spout.y, spout.w * 0.8, 8, 760));
     let skipped = false;
     let current = null;
+    const counting = sound.loop('s20_win_counter_loop');
     this.onSkip = () => {
       skipped = true;
       if (current) current.finish();
     };
     for (const seg of segments) {
       if (seg.tier) {
+        if (!skipped) sound.play(['s21', 's22', 's23'][seg.index]);
         if (seg.index > 0 || !tierTitle) this.showTier(tierLabel, seg.tier.title, seg.index > 0 && !skipped);
         fountains.push(this.fountain(spout.x, spout.y, spout.w, 14 + seg.index * 14, 900 + seg.index * 180));
       }
@@ -1146,6 +1170,8 @@ export class Scene {
       current = countUp(seg.from, seg.to, seg.seconds, (v) => this.setMoney(amount, v), seg.tier ? 'none' : 'power1.out');
       await current.promise;
     }
+    if (counting) counting.stop(0.1);
+    if (skipped && tiers.length) sound.play(['s21', 's22', 's23'][tiers.length - 1]); // straight to the top tier
     current = null;
     this.onSkip = null;
     this.setMoney(amount, amountMicro, true);
@@ -1186,6 +1212,7 @@ export class Scene {
       drop: true,
       minSeconds: 1.2,
     });
+    sound.music('m1_base_loop', 1.5);
     this.setFreeSpinLook(false, 0.7);
   }
 
