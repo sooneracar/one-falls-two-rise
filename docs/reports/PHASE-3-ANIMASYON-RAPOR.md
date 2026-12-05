@@ -54,15 +54,34 @@ hepsi onaylı raster görsellerle.
 - **Ekranı döndürme:** tur bitene kadar o turun yerleşimi korunuyor, sonra yeni yerleşim kuruluyor. Butonlar ve tahta
   hiç birbirinden kaymıyor.
 
-## Süreler (normal hız)
+## Süreler (normal hız, video düzeltmesinden sonra)
 
 | Tur | Süre | Turbo |
 |---|---|---|
-| Kazançsız spin | ~1 sn | ~0,4 sn |
-| Yaratık uyanıp 2 kez kesme ve büyüme olan ana spin (1,6x) | ~11,5 sn | ~4,9 sn |
-| 15 free spin'lik bonus | ~1,5–2 dk | ~%40'ı |
+| Kazançsız spin | ~1,2 sn | ~0,4 sn |
+| Yaratık uyanıp 2 kez kesme ve büyüme olan ana spin (1,6x) | ~16,5 sn | ~4,9 sn |
+| 15 free spin'lik bonus | ~2 dk | ~%30'u |
 
 Bunlara giriş kartının, bitiş panelinin ve büyük kazanç sayacının ekranda kalma süresi dahil. Dokununca kısalıyorlar.
+
+## Oyun videosundaki notlar (5 Aralık 2026) ve düzeltmeler
+
+- **"Oyuna girince semboller yukarıdan düşüyor":** açılışta artık düşüş yok. İlk tahta yerinde duruyor, sahneyle
+  birlikte beliriyor.
+- **"Bonus alınca, ekranda scatter varken yukarıdan bir daha düşüyor":** iki sebebi vardı, ikisi de düzeldi.
+  - **Bekleyen sütunlar:** bonus ihtimali olan son sütunlar beklerken bir önceki spinin sembolleri o sütunlarda
+    kalıyordu. Sonra onlar düşüp yenileri geliyordu, yani sütun iki kez düşüyor gibi görünüyordu. Artık eski semboller
+    zamanında gidiyor. Bekleyen sütun boş kalıyor, yeşil ışıkla parlıyor ve sembolleri bir kez düşüyor.
+  - **Bonus sonrası tahta:** bonus bitince bonusu açan tahta (scatter'larıyla) yukarıdan yeniden düşüyordu. Yeni
+    bonus geldi sanılabilirdi. Artık o tahta yerinde, yumuşak bir geçişle geri geliyor. Düşüş ve scatter parlaması yok.
+- **"Oyun çok hızlı akıyor":** normal hızda turdaki bütün animasyonlar %30 yavaşladı. Turbo eskisi gibi hızlı.
+- **"Ejderha boynu çok hızlı beliriyor ve silik":**
+  - Baş artık karanlıktan daha yavaş çıkıyor ve atılmadan önce kısa bir an bekliyor. Boyun da daha yavaş geri çekiliyor.
+  - Boyun daha kalın. Dokunun alt yarısı kullanılıyor: altın karın plakaları ve daha iri pullar telefonda da seçiliyor.
+  - Doku biraz parlatıldı. Kenarlarına sahnenin yeşil sisinden ince bir ışık eklendi, tahtadan ayrışıyor. Gölgesi de
+    hafifletildi.
+- **Videoda benim fark ettiğim:** yeni bonus girişinde sayaç bir önceki bonustan kalan "FREE SPINS 10 / 10" yazısıyla
+  beliriyordu. Artık "0 / 10" ile başlıyor.
 
 ## Kontroller
 

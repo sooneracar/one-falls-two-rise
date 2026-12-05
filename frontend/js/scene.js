@@ -47,6 +47,8 @@ const TIERS = [
   { min: 500, title: 'EPIC WIN', seconds: 1.8 },
 ];
 const SERIF = 'Georgia, "Times New Roman", serif';
+// normal speed: every round animation 1.3x its written duration (owner's note: the game flowed too fast); turbo 0.4x
+const PACE = 1.3;
 
 let goldFill = null;
 function gold() {
@@ -100,14 +102,14 @@ export class Scene {
     return this._speed;
   }
 
-  /** 1 = normal, 0.4 = turbo (main.js). */
+  /** 1 = normal (PACE), 0.4 = turbo (main.js). */
   set speed(v) {
     this._speed = v;
     this.applySpeed();
   }
 
   applySpeed() {
-    clock.k = this._speed * (this.hurried ? 0.35 : 1);
+    clock.k = this._speed * (this._speed >= 1 ? PACE : 1) * (this.hurried ? 0.35 : 1);
   }
 
   /** A tap on the game (or Space) during a round: skip the count-up on screen, or play the rest of the round faster. */
@@ -177,7 +179,10 @@ export class Scene {
     this.layout = null;
     this.applyLayout(currentLayout());
     window.addEventListener('resize', () => this.applyLayout(currentLayout()));
-    this.dropIdle();
+    // the first board is simply there when the game opens (no drop), fading in with the scene
+    this.drawBoard(this.idleBoard());
+    this.symbolLayer.alpha = 0;
+    gsap.to(this.symbolLayer, { alpha: 1, duration: 0.5 });
   }
 
   t(file) {
@@ -548,16 +553,20 @@ export class Scene {
     this.cells = Array.from({ length: REELS }, () => Array(ROWS).fill(null));
     const jobs = [];
     let held = 0;
+    let firstHold = -1;
     for (let r = 0; r < REELS; r += 1) {
       if (anticipation && anticipation[r] > 0) {
-        jobs.push(this.anticipate(r, r * 0.06 + held * 0.75, 0.75));
+        if (firstHold < 0) firstHold = r * 0.06 + 0.25;
         held += 1;
+        // the column stays empty and glows from the first waiting reel until its own symbols drop
+        jobs.push(this.anticipate(r, firstHold, r * 0.06 + held * 0.75 - firstHold, held === 1));
       }
       const start = r * 0.06 + held * 0.75;
+      // the old symbols always leave on the normal schedule, so a waiting column is empty, never stale
       for (let row = 0; row < ROWS; row += 1) {
         const s = old[r][row];
         if (!s || s.destroyed) continue;
-        A.to(s, { y: s.y + this.gridH + this.cell, duration: 0.24, delay: Math.max(0, start - 0.08) + (ROWS - 1 - row) * 0.02, ease: 'power2.in', onComplete: () => this.remove(s) });
+        A.to(s, { y: s.y + this.gridH + this.cell, duration: 0.24, delay: Math.max(0, r * 0.06 - 0.08) + (ROWS - 1 - row) * 0.02, ease: 'power2.in', onComplete: () => this.remove(s) });
       }
       for (let row = 0; row < ROWS; row += 1) {
         const s = this.place(r, row, board.get(r, row));
@@ -569,7 +578,7 @@ export class Scene {
     await Promise.all(jobs);
   }
 
-  async anticipate(reel, at, hold) {
+  async anticipate(reel, at, hold, first) {
     await wait(at);
     const x = this.gridX + (reel + 0.5) * this.cell;
     const cy = this.gridY + this.gridH / 2;
@@ -583,16 +592,19 @@ export class Scene {
     this.tileLayer.addChild(glow);
     A.timeline({ onComplete: () => glow.destroy() })
       .to(glow, { alpha: 0.95, duration: 0.18 })
-      .to(glow, { alpha: 0.55, duration: 0.22, yoyo: true, repeat: 2, ease: 'sine.inOut' })
+      .to(glow, { alpha: 0.55, duration: 0.22, yoyo: true, repeat: Math.max(1, Math.round(hold / 0.22) - 1), ease: 'sine.inOut' })
       .to(glow, { alpha: 0, duration: 0.35 }, hold + 0.25);
-    // scatters already on the board pulse with it
-    for (const col of this.cells.slice(0, reel)) {
-      for (const s of col) {
-        if (s && s.symbolName === SCATTER) A.to(s.scale, { x: 1.14, y: 1.14, duration: 0.22, yoyo: true, repeat: 3, ease: 'sine.inOut' });
+    if (first) {
+      // Scatters already on the board pulse while the last reels are awaited
+      for (const col of this.cells.slice(0, reel)) {
+        for (const s of col) {
+          if (s && s.symbolName === SCATTER) A.to(s.scale, { x: 1.14, y: 1.14, duration: 0.22, yoyo: true, repeat: 3, ease: 'sine.inOut' });
+        }
       }
     }
-    for (let i = 0; i < 6; i += 1) {
-      this.particles.spawn(this.t('fx/p4_ember.webp'), { x, y: this.gridY + this.gridH, w: this.cell * 0.8, count: 1, delay: i * 0.13, angle: [-Math.PI / 2 - 0.15, -Math.PI / 2 + 0.15], speed: [380, 560], life: [0.7, 0.9], size: [16, 30], endScale: 0.3, tint: 0x9dffc0 });
+    const embers = Math.max(4, Math.round(hold / 0.15));
+    for (let i = 0; i < embers; i += 1) {
+      this.particles.spawn(this.t('fx/p4_ember.webp'), { x, y: this.gridY + this.gridH, w: this.cell * 0.8, count: 1, delay: i * 0.15, angle: [-Math.PI / 2 - 0.15, -Math.PI / 2 + 0.15], speed: [380, 560], life: [0.7, 0.9], size: [16, 30], endScale: 0.3, tint: 0x9dffc0 });
     }
     this.shaker.shake(2.5, hold);
   }
@@ -608,10 +620,6 @@ export class Scene {
       ['H3', 'L1', 'H2', 'L2', 'H4'],
     ];
     return { get: (r, row) => ({ name: idle[r][row] }) };
-  }
-
-  dropIdle() {
-    this.dropBoard(this.idleBoard());
   }
 
   // ---------------------------------------------------------------- round events
@@ -883,8 +891,28 @@ export class Scene {
     if (!on) this.creature.clearTray();
   }
 
+  /** After a feature: the board of the spin that triggered it comes back in place (a crossfade, no drop). */
   async showBaseBoard(board) {
-    await this.dropBoard(board);
+    this.boardState = board;
+    const old = this.cells;
+    this.cells = Array.from({ length: REELS }, () => Array(ROWS).fill(null));
+    for (const col of old) {
+      for (const s of col) {
+        if (!s || s.destroyed) continue;
+        purge(s);
+        A.to(s, { alpha: 0, duration: 0.3, onComplete: () => this.remove(s) });
+      }
+    }
+    for (let r = 0; r < REELS; r += 1) {
+      for (let row = 0; row < ROWS; row += 1) {
+        const s = this.place(r, row, board.get(r, row));
+        s.alpha = 0;
+        s.scale.set(0.92);
+        A.to(s, { alpha: 1, duration: 0.4, delay: 0.15 });
+        A.to(s.scale, { x: 1, y: 1, duration: 0.4, delay: 0.15, ease: 'power2.out' });
+      }
+    }
+    await wait(0.55);
   }
 
   // ---------------------------------------------------------------- features
@@ -917,6 +945,7 @@ export class Scene {
         .to(s.scale, { x: 1.18, y: 1.18, duration: 0.3, yoyo: true, repeat: 2, ease: 'sine.inOut' });
     });
     await wait(1.1 + scatters.length * 0.12);
+    this.counter.label.text = `FREE SPINS 0 / ${total}`; // not the last feature's count while it fades in
     const f = this.layout.frame;
     this.flash(f.w / 2, f.h / 2, Math.max(f.w, f.h) * 1.4, 0xfff2c0, 0.55);
     this.shaker.shake(12, 0.5);

@@ -15,9 +15,12 @@ in the creature), `js/scene.js` (board, wins, features, celebrations). `tools/la
 
 ## 2. Board
 
+- The game opens with its first board already in place (no drop).
 - New board: column by column the old symbols fall away and the new ones drop in with a squash on landing. A
-  Scatter lands with a flash and sparkles. Reels marked by `anticipation` wait 0.75 s longer with a green glow
-  running up the column; Scatters already on the board pulse with it.
+  Scatter lands with a flash and sparkles. Reels marked by `anticipation` wait 0.75 s longer each: their old symbols
+  leave on time, so the waiting columns stay empty with a green glow until their symbols drop; Scatters already on
+  the board pulse with it.
+- After a feature the board of the spin that triggered it comes back in place (crossfade, no drop).
 - Wins: the other symbols dim; winning symbols lift with a gold glow and sparkles; the amount appears at the centre
   of the win. When heads take part, it first shows the win with every head x1 (`meta.winWithoutMult`), then the
   heads' multipliers fly into it and it counts up to the real amount.
@@ -49,8 +52,9 @@ in the creature), `js/scene.js` (board, wins, features, celebrations). `tools/la
 - Big wins against what the round cost: BIG ≥ 20x, MEGA ≥ 100x, EPIC ≥ 500x. The count climbs through the tiers with
   a spark fountain; the bonus end panel shows the tier under the amount. Max win 50,000x has its own banner. Never a
   celebration for a round that lost money.
-- Turbo: every animation of the round at 40 % of its time. A tap on the game (or Space) during a round plays the rest
-  faster; during a count-up or a feature card it jumps to the end.
+- Pace: at normal speed every round animation runs at 1.3x its written duration (owner's note: too fast); turbo at
+  0.4x. A tap on the game (or Space) during a round plays the rest faster; during a count-up or a feature card it
+  jumps to the end.
 
 ## 5. Also in this phase
 

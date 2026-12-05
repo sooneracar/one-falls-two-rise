@@ -10,7 +10,7 @@ const gsap = window.gsap;
 
 const N = 36; // points along a neck
 const EYE_X = 349; // eye centres in eyes.webp: x = 800 ± 349, y = 447 (texture pixels, centre 800 x 446.5)
-const ROPE_ASPECT = 1024 / 417; // length / width of one repeat of neck_rope.webp, as drawn originally
+const ROPE_ASPECT = 1024 / 336; // length / width of one repeat of neck_rope.webp, as drawn originally
 const SLASH_ANGLE = -0.48; // direction of the stroke in fx/gold_slash.webp
 
 function cubic(a, b, c, d, t) {
@@ -33,7 +33,7 @@ export class Neck {
     this.geometry.batchMode = 'no-batch'; // drawn on its own so the texture repeats along the whole neck
     this.shadow = new Mesh({ geometry: this.geometry, texture });
     this.shadow.tint = 0x000000;
-    this.shadow.alpha = 0.42;
+    this.shadow.alpha = 0.3;
     this.mesh = new Mesh({ geometry: this.geometry, texture });
     this.view = new Container();
     this.view.addChild(this.shadow, this.mesh);
@@ -220,7 +220,7 @@ export class Creature {
    */
   async strike(targets, { fromTray }) {
     this.busy = true;
-    const jobs = targets.map((target, i) => wait(i * 0.17).then(() => this.strikeOne(target, fromTray)));
+    const jobs = targets.map((target, i) => wait(i * 0.28).then(() => this.strikeOne(target, fromTray)));
     await Promise.all(jobs);
     A.to(this, { look: 0, duration: 0.4 });
     this.busy = false;
@@ -251,8 +251,8 @@ export class Creature {
     shadow.tint = 0x000000;
     const neck = new Neck(this.ropeTexture, this.neckLayer);
     this.headLayer.addChild(shadow, head);
-    const neckEnd = tex.width * k * 0.64; // neck width at the head when the head is at full size
-    const neckRoot = cell * 0.3;
+    const neckEnd = tex.width * k * 0.78; // neck width at the head when the head is at full size
+    const neckRoot = cell * 0.36;
 
     const st = { grow: 0, p: 0, back: 1, fade: 1, alpha: 0 };
     const render = () => {
@@ -277,8 +277,8 @@ export class Creature {
     render();
 
     const tl = A.timeline({ onUpdate: render });
-    tl.to(st, { grow: 1, alpha: 1, duration: 0.2, ease: 'sine.out' }) // comes out of the dark, rears up
-      .to(st, { p: 1, duration: 0.3, ease: 'power2.in' }); // lunges
+    tl.to(st, { grow: 1, alpha: 1, duration: 0.32, ease: 'sine.out' }) // comes out of the dark, rears up
+      .to(st, { p: 1, duration: 0.38, ease: 'power3.in' }, '+=0.08'); // a breath, then the lunge
     await new Promise((resolve) => tl.eventCallback('onComplete', resolve));
 
     // impact
@@ -301,10 +301,10 @@ export class Creature {
         shadow.destroy();
       },
     });
-    out.to(st, { fade: 0.78, alpha: 0, duration: 0.16, ease: 'power1.in' }) // the head sinks into the medallion
-      .to(st, { back: 0, duration: 0.34, ease: 'power2.in' }, 0.05); // the neck pulls back into the dark
+    out.to(st, { fade: 0.78, alpha: 0, duration: 0.18, ease: 'power1.in' }) // the head sinks into the medallion
+      .to(st, { back: 0, duration: 0.5, ease: 'power2.inOut' }, 0.08); // the neck pulls back into the dark
     this.running.add(out);
-    await wait(0.14); // the round goes on while the neck pulls back
+    await wait(0.22); // the round goes on while the neck pulls back
   }
 
   // ------------------------------------------------------------------ cut
