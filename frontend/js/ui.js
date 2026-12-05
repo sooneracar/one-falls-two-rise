@@ -3,6 +3,7 @@
 
 import { formatMoney } from './format.js';
 import { currentLayout } from './layout.js';
+import { sound } from './sound.js';
 
 const $ = (id) => document.getElementById(id);
 const gsap = window.gsap;
@@ -33,11 +34,18 @@ export class UI {
     this.winBox = { v: 0 };
     this.balanceBox = { v: -1 };
     // images used as CSS backgrounds load when first shown: fetch them now, so the buy panel never opens blank
-    for (const f of ['bonus/buy_card_bonus', 'bonus/buy_card_super', 'bonus/bonus_end_panel', 'ui/plate_info', 'ui/plate_wide_thin']) {
+    for (const f of ['bonus/buy_card_bonus', 'bonus/buy_card_super', 'bonus/bonus_end_panel', 'ui/plate_info', 'ui/plate_wide_thin', 'ui/btn_sound_off']) {
       new Image().src = `assets/img/${f}.webp`;
     }
     this.fit(); // later fits come from the scene (main.js), which keeps the frame of a round until it ends
 
+    // button sounds: a click, the buy cards their confirm sound; the spin sound comes with the spin (main.js)
+    this.stage.addEventListener('click', (e) => {
+      const button = e.target.closest('button');
+      if (!button || button.disabled || button.id === 'btn-spin') return;
+      sound.play(button.classList.contains('card-buy') && button.dataset.mode ? 's19' : 's07');
+    }, true);
+    $('btn-sound').addEventListener('click', () => actions.toggleSound());
     $('btn-spin').addEventListener('click', () => actions.spin());
     $('btn-minus').addEventListener('click', () => actions.betDown());
     $('btn-plus').addEventListener('click', () => actions.betUp());
@@ -120,6 +128,11 @@ export class UI {
   setTurbo(on, available = true) {
     $('btn-turbo').setAttribute('aria-pressed', String(on));
     $('btn-turbo').hidden = !available;
+  }
+
+  setSound(on) {
+    $('btn-sound').classList.toggle('muted', !on);
+    $('btn-sound').setAttribute('aria-label', on ? 'Sound off' : 'Sound on');
   }
 
   setAnte(on) {

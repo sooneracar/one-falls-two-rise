@@ -1,0 +1,333 @@
+{
+ "s01_spin_start": {
+  "code": "s01",
+  "variant": null,
+  "loop": false,
+  "duration_s": 0.618,
+  "files": [
+   "webm/s01_spin_start.webm",
+   "mp3/s01_spin_start.mp3"
+  ]
+ },
+ "s02a_symbol_land": {
+  "code": "s02",
+  "variant": "a",
+  "loop": false,
+  "duration_s": 0.353,
+  "files": [
+   "webm/s02a_symbol_land.webm",
+   "mp3/s02a_symbol_land.mp3"
+  ]
+ },
+ "s02b_symbol_land": {
+  "code": "s02",
+  "variant": "b",
+  "loop": false,
+  "duration_s": 0.347,
+  "files": [
+   "webm/s02b_symbol_land.webm",
+   "mp3/s02b_symbol_land.mp3"
+  ]
+ },
+ "s02c_symbol_land": {
+  "code": "s02",
+  "variant": "c",
+  "loop": false,
+  "duration_s": 0.386,
+  "files": [
+   "webm/s02c_symbol_land.webm",
+   "mp3/s02c_symbol_land.mp3"
+  ]
+ },
+ "s03_win_shimmer": {
+  "code": "s03",
+  "variant": null,
+  "loop": false,
+  "duration_s": 0.978,
+  "files": [
+   "webm/s03_win_shimmer.webm",
+   "mp3/s03_win_shimmer.mp3"
+  ]
+ },
+ "s04a_tumble_burst": {
+  "code": "s04",
+  "variant": "a",
+  "loop": false,
+  "duration_s": 0.791,
+  "files": [
+   "webm/s04a_tumble_burst.webm",
+   "mp3/s04a_tumble_burst.mp3"
+  ]
+ },
+ "s04b_tumble_burst": {
+  "code": "s04",
+  "variant": "b",
+  "loop": false,
+  "duration_s": 0.772,
+  "files": [
+   "webm/s04b_tumble_burst.webm",
+   "mp3/s04b_tumble_burst.mp3"
+  ]
+ },
+ "s04c_tumble_burst": {
+  "code": "s04",
+  "variant": "c",
+  "loop": false,
+  "duration_s": 0.811,
+  "files": [
+   "webm/s04c_tumble_burst.webm",
+   "mp3/s04c_tumble_burst.mp3"
+  ]
+ },
+ "s05_scatter_land": {
+  "code": "s05",
+  "variant": null,
+  "loop": false,
+  "duration_s": 1.12,
+  "files": [
+   "webm/s05_scatter_land.webm",
+   "mp3/s05_scatter_land.mp3"
+  ]
+ },
+ "s06_scatter_anticipation_loop": {
+  "code": "s06",
+  "variant": null,
+  "loop": true,
+  "duration_s": 3.75,
+  "files": [
+   "webm/s06_scatter_anticipation_loop.webm",
+   "mp3/s06_scatter_anticipation_loop.mp3"
+  ],
+  "loop_s": 3.75,
+  "samples_total": 189600,
+  "sample_rate": 48000,
+  "loop_start_sample": 4800,
+  "loop_end_sample": 184800,
+  "loop_start_s": 0.1,
+  "loop_end_s": 3.85
+ },
+ "s07a_ui_click": {
+  "code": "s07",
+  "variant": "a",
+  "loop": false,
+  "duration_s": 0.232,
+  "files": [
+   "webm/s07a_ui_click.webm",
+   "mp3/s07a_ui_click.mp3"
+  ]
+ },
+ "s07b_ui_click": {
+  "code": "s07",
+  "variant": "b",
+  "loop": false,
+  "duration_s": 0.219,
+  "files": [
+   "webm/s07b_ui_click.webm",
+   "mp3/s07b_ui_click.mp3"
+  ]
+ },
+ "s07c_ui_click": {
+  "code": "s07",
+  "variant": "c",
+  "loop": false,
+  "duration_s": 0.275,
+  "files": [
+   "webm/s07c_ui_click.webm",
+   "mp3/s07c_ui_click.mp3"
+  ]
+ },
+ "s08_creature_wake": {
+  "code": "s08",
+  "variant": null,
+  "loop": false,
+  "duration_s": 2.384,
+  "files": [
+   "webm/s08_creature_wake.webm",
+   "mp3/s08_creature_wake.mp3"
+  ]
+ },
+ "s09a_head_strike": {
+  "code": "s09",
+  "variant": "a",
+  "loop": false,
+  "duration_s": 0.707,
+  "files": [
+   "webm/s09a_head_strike.webm",
+   "mp3/s09a_head_strike.mp3"
+  ]
+ },
+ "s09b_head_strike": {
+  "code": "s09",
+  "variant": "b",
+  "loop": false,
+  "duration_s": 0.729,
+  "files": [
+   "webm/s09b_head_strike.webm",
+   "mp3/s09b_head_strike.mp3"
+  ]
+ },
+ "s10_gold_slash": {
+  "code": "s10",
+  "variant": null,
+  "loop": false,
+  "duration_s": 0.69,
+  "files": [
+   "webm/s10_gold_slash.webm",
+   "mp3/s10_gold_slash.mp3"
+  ]
+ },
+ "s11_gold_dissolve": {
+  "code": "s11",
+  "variant": null,
+  "loop": false,
+  "duration_s": 1.173,
+  "files": [
+   "webm/s11_gold_dissolve.webm",
+   "mp3/s11_gold_dissolve.mp3"
+  ]
+ },
+ "s12_double_roar": {
+  "code": "s12",
+  "variant": null,
+  "loop": false,
+  "duration_s": 2.253,
+  "files": [
+   "webm/s12_double_roar.webm",
+   "mp3/s12_double_roar.mp3"
+  ]
+ },
+ "s13_multiplier_up": {
+  "code": "s13",
+  "variant": null,
+  "loop": false,
+  "duration_s": 0.559,
+  "files": [
+   "webm/s13_multiplier_up.webm",
+   "mp3/s13_multiplier_up.mp3"
+  ]
+ },
+ "s14_bonus_trigger": {
+  "code": "s14",
+  "variant": null,
+  "loop": false,
+  "duration_s": 2.654,
+  "files": [
+   "webm/s14_bonus_trigger.webm",
+   "mp3/s14_bonus_trigger.mp3"
+  ]
+ },
+ "s15_bonus_intro": {
+  "code": "s15",
+  "variant": null,
+  "loop": false,
+  "duration_s": 3.015,
+  "files": [
+   "webm/s15_bonus_intro.webm",
+   "mp3/s15_bonus_intro.mp3"
+  ]
+ },
+ "s16_super_bonus_trigger": {
+  "code": "s16",
+  "variant": null,
+  "loop": false,
+  "duration_s": 3.214,
+  "files": [
+   "webm/s16_super_bonus_trigger.webm",
+   "mp3/s16_super_bonus_trigger.mp3"
+  ]
+ },
+ "s17_extra_spins": {
+  "code": "s17",
+  "variant": null,
+  "loop": false,
+  "duration_s": 1.462,
+  "files": [
+   "webm/s17_extra_spins.webm",
+   "mp3/s17_extra_spins.mp3"
+  ]
+ },
+ "s18_bonus_end": {
+  "code": "s18",
+  "variant": null,
+  "loop": false,
+  "duration_s": 2.674,
+  "files": [
+   "webm/s18_bonus_end.webm",
+   "mp3/s18_bonus_end.mp3"
+  ]
+ },
+ "s19_buy_confirm": {
+  "code": "s19",
+  "variant": null,
+  "loop": false,
+  "duration_s": 0.761,
+  "files": [
+   "webm/s19_buy_confirm.webm",
+   "mp3/s19_buy_confirm.mp3"
+  ]
+ },
+ "s20_win_counter_loop": {
+  "code": "s20",
+  "variant": null,
+  "loop": true,
+  "duration_s": 2.85,
+  "files": [
+   "webm/s20_win_counter_loop.webm",
+   "mp3/s20_win_counter_loop.mp3"
+  ],
+  "loop_s": 2.85,
+  "samples_total": 146400,
+  "sample_rate": 48000,
+  "loop_start_sample": 4800,
+  "loop_end_sample": 141600,
+  "loop_start_s": 0.1,
+  "loop_end_s": 2.95
+ },
+ "s21_big_win": {
+  "code": "s21",
+  "variant": null,
+  "loop": false,
+  "duration_s": 2.344,
+  "files": [
+   "webm/s21_big_win.webm",
+   "mp3/s21_big_win.mp3"
+  ]
+ },
+ "s22_mega_win": {
+  "code": "s22",
+  "variant": null,
+  "loop": false,
+  "duration_s": 3.316,
+  "files": [
+   "webm/s22_mega_win.webm",
+   "mp3/s22_mega_win.mp3"
+  ]
+ },
+ "s23_epic_win": {
+  "code": "s23",
+  "variant": null,
+  "loop": false,
+  "duration_s": 4.399,
+  "files": [
+   "webm/s23_epic_win.webm",
+   "mp3/s23_epic_win.mp3"
+  ]
+ },
+ "s24_cave_ambience_loop": {
+  "code": "s24",
+  "variant": null,
+  "loop": true,
+  "duration_s": 28.5,
+  "files": [
+   "webm/s24_cave_ambience_loop.webm",
+   "mp3/s24_cave_ambience_loop.mp3"
+  ],
+  "loop_s": 28.5,
+  "samples_total": 1377600,
+  "sample_rate": 48000,
+  "loop_start_sample": 4800,
+  "loop_end_sample": 1372800,
+  "loop_start_s": 0.1,
+  "loop_end_s": 28.6
+ }
+}

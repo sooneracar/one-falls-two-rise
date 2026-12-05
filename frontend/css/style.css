@@ -44,6 +44,8 @@ button:not(:disabled):active { transform: scale(0.94); }
 .round.plus { background-image: url(../assets/img/ui/btn_plus.webp); }
 .round.turbo { background-image: url(../assets/img/ui/btn_turbo.webp); }
 .round.auto { background-image: url(../assets/img/ui/btn_autoplay.webp); }
+.round.sound { background-image: url(../assets/img/ui/btn_sound_on.webp); }
+.round.sound.muted { background-image: url(../assets/img/ui/btn_sound_off.webp); }
 .round[aria-pressed="true"] { filter: drop-shadow(0 0 14px #ffd36b) brightness(1.25); }
 
 .spin {
@@ -107,6 +109,7 @@ button:not(:disabled):active { transform: scale(0.94); }
 
 /* ---------- landscape positions */
 .landscape .round.menu { left: 40px; top: 950px; }
+.landscape .round.sound { left: 40px; top: 828px; }
 .landscape #buy-box { left: 170px; top: 470px; }
 .landscape .buy { left: 0; top: 0; }
 .landscape .pill { left: 0; top: 230px; }
@@ -121,6 +124,7 @@ button:not(:disabled):active { transform: scale(0.94); }
 /* ---------- portrait positions (the frame grows on tall phones: --ui-shift moves the controls down) */
 .portrait { --ui-shift: 0px; --board-shift: 0px; }
 .portrait .round.menu { left: 30px; top: calc(1790px + var(--ui-shift)); }
+.portrait .round.sound { left: 946px; top: calc(1790px + var(--ui-shift)); }
 .portrait #buy-box { left: 0; top: 0; }
 .portrait .buy { left: 24px; top: calc(1600px + var(--ui-shift)); width: 250px; height: 158px; font-size: 32px; }
 .portrait .buy span { padding: 0 38px; }

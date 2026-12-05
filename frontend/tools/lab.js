@@ -10,6 +10,7 @@ import { UI } from '../js/ui.js';
 import { Player } from '../js/player.js';
 import { MODE_COST } from '../js/demo.js';
 import { MICRO } from '../js/format.js';
+import { sound } from '../js/sound.js';
 
 const params = new URLSearchParams(location.search);
 const mode = params.get('mode') || 'base';
@@ -24,15 +25,18 @@ async function loadBooks() {
 }
 
 const scene = new Scene();
-const ui = new UI({ spin: () => scene.hurry(), betDown() {}, betUp() {}, toggleTurbo() {}, toggleAnte() {}, buy() {}, autoplay() {}, stopAuto() {} });
-const lab = { done: false, log: [], scene };
+const ui = new UI({ spin: () => scene.hurry(), betDown() {}, betUp() {}, toggleTurbo() {}, toggleAnte() {}, buy() {}, autoplay() {}, stopAuto() {}, toggleSound() { sound.setEnabled(!sound.enabled); ui.setSound(sound.enabled); } });
+const lab = { done: false, log: [], scene, sound };
+sound.log = []; // every sound played: [ms, name]
 window.lab = lab;
 
 async function main() {
+  sound.prepare();
   ui.loading('LOADING');
   scene.onLayout = (layout) => ui.fit(layout);
   await scene.init(document.getElementById('game'));
   ui.loaded();
+  await sound.init();
   const data = await loadBooks();
   const book = special ? data.special[special][index] : data.random[index];
   const bet = MICRO;
@@ -40,6 +44,7 @@ async function main() {
   ui.setBet(bet * MODE_COST[mode]);
   scene.speed = (params.get('turbo') === '1' ? 0.4 : 1) * slow;
   const t0 = performance.now();
+  lab.t0 = t0;
   const player = new Player(scene, ui, { onEvent: (i) => lab.log.push([((performance.now() - t0) / 1000).toFixed(2), book.events[i] && book.events[i].type]) });
   lab.play = async () => {
     lab.done = false;

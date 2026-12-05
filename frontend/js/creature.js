@@ -5,6 +5,7 @@
 
 import { Container, Graphics, Mesh, MeshGeometry, Sprite } from '../vendor/pixi.esm.js';
 import { A, rand, wait } from './fx.js';
+import { sound, multRate } from './sound.js';
 
 const gsap = window.gsap;
 
@@ -179,6 +180,7 @@ export class Creature {
   async wake() {
     const sc = this.scene;
     this.busy = true;
+    sound.play('s08');
     sc.dim(0.45, 0.3);
     const tl = A.timeline();
     tl.to(this.eyes.scale, { y: 0.1, duration: 0.1, ease: 'power2.in' })
@@ -325,6 +327,7 @@ export class Creature {
     const nx = dy; // normal pointing up-left of the cut
     const ny = -dx;
 
+    sound.play('s10');
     const slash = new Sprite(this.t('fx/gold_slash.webp'));
     slash.anchor.set(0.5);
     slash.blendMode = 'add';
@@ -362,6 +365,7 @@ export class Creature {
         half.addChild(piece, mask);
         piece.mask = mask;
         sc.fxLayer.addChild(half);
+        if (dir === 1) A.call(0.2, () => sound.play('s11')); // the halves crumble into gold dust
         A.timeline({ onComplete: () => half.destroy({ children: true }) })
           .to(half, { x: x + nx * dir * cell * 0.32, duration: 0.55, ease: 'power2.out' }, 0)
           .to(half, { y: y + ny * dir * cell * 0.32, duration: 0.18, ease: 'power2.out' }, 0)
@@ -498,6 +502,7 @@ export class Creature {
       counts.push(c);
       left -= c;
     });
+    sound.play('s12');
     const old = this.tray;
     const next = [];
     let j = 0;
@@ -520,7 +525,9 @@ export class Creature {
       A.timeline()
         .to(tag.view.scale, { x: 1.35, y: 1.35, duration: 0.22, ease: 'back.out(2)' })
         .to(tag.view.scale, { x: 1, y: 1, duration: 0.3, ease: 'power2.out' }, 0.42);
+      const grown = mults[Math.min(mults.length - 1, j)]; // the first new multiplier of this tag
       A.call(0.22, () => sc.flash(s.x, s.y, this.traySize() * 1.4, 0xffd36b, 0.3));
+      A.call(0.22 + i * 0.08, () => sound.play('s13', { rate: multRate(grown) })); // one ping per tag, not a stack
       for (let c = 0; c < counts[i]; c += 1) {
         const m = mults[j];
         j += 1;
