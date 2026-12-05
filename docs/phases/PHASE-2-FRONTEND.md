@@ -11,7 +11,7 @@ the published math (`math-sdk/games/one_falls_two_rise/library/publish_files`).
 
 - `frontend/` at the repository root is the upload folder (`index.html` at its root, relative paths only, works
   offline: no CDN). Plain ES modules, no build step.
-- Scene: PixiJS 8 (`frontend/vendor/pixi.min.mjs`) + GSAP 3 (`frontend/vendor/gsap.min.js`), both MIT/standard
+- Scene: PixiJS 8 (`frontend/vendor/pixi.esm.js` (the ES module build)) + GSAP 3 (`frontend/vendor/gsap.min.js`), both MIT/standard
   licence, copied from npm. UI: HTML/CSS over the canvas (buttons, balance, bet, panels). All text is HTML or Pixi
   text, never baked into images.
 - Modules: `rgs.js` (RGS + replay), `demo.js` (local books), `player.js` (plays a book's events), `scene.js` (Pixi),

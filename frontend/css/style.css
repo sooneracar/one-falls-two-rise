@@ -165,14 +165,13 @@ button:not(:disabled):active { transform: scale(0.94); }
   flex-direction: column;
   align-items: center;
 }
-.portrait .card { width: 380px; height: 536px; }
+.portrait .card { width: 480px; height: 676px; }
 .card.bonus { background-image: url(../assets/img/bonus/buy_card_bonus.webp); }
 .card.super { background-image: url(../assets/img/bonus/buy_card_super.webp); }
-.card-title { margin-top: 55%; font-size: 44px; font-weight: 700; color: #ffe6a3; text-shadow: 0 3px 0 #3b2304; }
-.card-text { margin-top: 8px; font-size: 22px; text-align: center; color: #e9d9b0; line-height: 1.25; }
-.card-price { margin-top: 10px; font-size: 46px; font-weight: 700; color: #ffffff; text-shadow: 0 3px 0 #3b2304; }
+.card-title { margin-top: 56%; font-size: 44px; font-weight: 700; color: #ffe6a3; text-shadow: 0 3px 0 #3b2304; }
+.card-price { margin-top: 13%; font-size: 52px; font-weight: 700; color: #ffffff; text-shadow: 0 3px 0 #3b2304; }
 .card-buy {
-  margin-top: 12px;
+  margin-top: 3%;
   width: 260px;
   height: 92px;
   background-image: url(../assets/img/ui/plate_wide_thin.webp);

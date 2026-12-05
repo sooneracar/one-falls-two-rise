@@ -7,9 +7,16 @@ export const MODE_COST = { base: 1, ante: 2, bonus: 200, super: 400 };
 
 const DEMO_LEVELS = [0.1, 0.2, 0.4, 0.6, 0.8, 1, 2, 4, 6, 8, 10, 20, 40, 60, 80, 100].map((v) => Math.round(v * MICRO));
 
-async function loadGzipJson(url) {
-  const response = await fetch(url);
-  if (!response.ok) throw new Error(`demo books missing: ${url}`);
+/** demo/index.json says how the books are stored: "gz" in the repository, "json" in test builds. */
+async function loadBooks(base, mode) {
+  const index = await fetch(`${base}index.json`).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+  if (index.format === 'json') {
+    const plain = await fetch(`${base}books_${mode}.json`);
+    if (!plain.ok) throw new Error(`demo books missing for ${mode}`);
+    return plain.json();
+  }
+  const response = await fetch(`${base}books_${mode}.json.gz`);
+  if (!response.ok) throw new Error(`demo books missing for ${mode}`);
   if (typeof DecompressionStream === 'undefined') throw new Error('This browser cannot open the demo books.');
   const stream = response.body.pipeThrough(new DecompressionStream('gzip'));
   return JSON.parse(await new Response(stream).text());
@@ -27,7 +34,7 @@ export class DemoRGS {
   }
 
   async books_(mode) {
-    if (!this.books[mode]) this.books[mode] = await loadGzipJson(`${this.baseUrl}books_${mode}.json.gz`);
+    if (!this.books[mode]) this.books[mode] = await loadBooks(this.baseUrl, mode);
     return this.books[mode];
   }
 

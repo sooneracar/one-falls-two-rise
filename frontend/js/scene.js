@@ -2,7 +2,7 @@
 // multiplier tags, waiting heads, free-spin counter and banners. Every animation is a GSAP tween and returns a Promise;
 // `speed` < 1 (turbo) shortens all of them. Raster art only (OFTR_assets_v1); Pixi Graphics is used for masks only.
 
-import { Application, Assets, Container, Graphics, NineSliceSprite, Sprite, Text } from '../vendor/pixi.min.mjs';
+import { Application, Assets, Container, Graphics, NineSliceSprite, Sprite, Text } from '../vendor/pixi.esm.js';
 import { REELS, ROWS, HEAD, SCATTER } from './board.js';
 import { currentLayout } from './layout.js';
 import { formatMoney, formatMult } from './format.js';

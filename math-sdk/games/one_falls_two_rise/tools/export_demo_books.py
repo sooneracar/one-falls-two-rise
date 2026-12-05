@@ -80,6 +80,8 @@ def main():
             json.dump(out, file, separators=(",", ":"))
         print(f"[{mode}] {len(drawn)} drawn, special { {k: len(v) for k, v in special.items()} } -> "
               f"{os.path.getsize(target) / 1e6:.2f} MB")
+    with open(os.path.join(OUT, "index.json"), "w", encoding="utf-8") as file:
+        file.write('{"format": "gz"}\n')
 
 
 if __name__ == "__main__":
