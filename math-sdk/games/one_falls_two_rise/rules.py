@@ -18,6 +18,7 @@ WAKE_MULT = 2  # GDD 3
 MIN_KIND = 3  # a way needs at least 3 reels
 
 FREE_SPINS = 10  # GDD 8
+SURE_WAKE_SPIN = 1  # GDD 8 (added 5 Dec 2026): the creature always wakes on the first free spin of a feature
 RETRIGGER_SPINS = 5  # GDD 8
 BONUS_SCATTERS = 4  # T6
 SUPER_SCATTERS = 5  # T6

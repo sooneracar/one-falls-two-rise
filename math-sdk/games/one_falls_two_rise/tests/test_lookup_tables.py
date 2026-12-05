@@ -6,7 +6,7 @@ import os
 import pytest
 
 PUBLISH = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "library", "publish_files")
-MODES = {"base": 1.0, "ante": 2.0, "bonus": 100.0, "super": 400.0}
+MODES = {"base": 1.0, "ante": 2.0, "bonus": 200.0, "super": 400.0}
 MAX_WIN_HUNDREDTHS = 5_000_000  # 50,000x
 
 

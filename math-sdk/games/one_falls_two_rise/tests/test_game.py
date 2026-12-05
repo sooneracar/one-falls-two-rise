@@ -352,3 +352,33 @@ def test_t10_win_event_amounts_are_exact_hundredths():
     assert event["type"] == "winInfo" and event["totalWin"] == 870
     assert event["wins"][0]["win"] == 870 and event["wins"][0]["meta"] == {"ways": 144, "winWithoutMult": 870}
     assert event["wins"][0]["positions"] == [{"reel": 0, "row": 1}]
+
+
+def test_gdd8_the_creature_always_wakes_on_the_first_free_spin_of_a_feature(monkeypatch):
+    """GDD 8 (added 5 Dec 2026): first free spin -> sure wake (1 or 2 x2 heads); later spins use p_wake_fs."""
+    gamestate = make_state(criteria="freegame", freegame=True)
+    gamestate.fs = 1
+    assert gamestate.wake_chance() == 1.0
+    for spin in (2, 5, 10, 11):
+        gamestate.fs = spin
+        assert gamestate.wake_chance() == CONFIG.p_wake_fs < 1
+    gamestate.fs = 1
+    for seed in range(40):
+        gamestate.reset_seed(seed)
+        gamestate.book.events = []
+        set_board(gamestate, scatter_board(0))
+        gamestate.wake_creature()
+        wakes = events(gamestate, "headWake")
+        assert len(wakes) == 1 and wakes[0]["count"] in (1, 2)
+        assert all(head["mult"] == 2 for head in events(gamestate, "headLand")[0]["heads"])
+
+
+def test_gdd8_gdd9_the_sure_wake_lands_no_head_in_the_super_which_already_has_three():
+    gamestate = make_state(betmode="super", criteria="freegame", freegame=True)
+    gamestate.fs = 1
+    set_board(gamestate, scatter_board(0))
+    gamestate.waiting_heads = [4, 4, 4]
+    gamestate.land_waiting_heads()
+    gamestate.book.events = []
+    gamestate.wake_creature()
+    assert events(gamestate, "headWake") == [] and len(board_heads(gamestate)) == 3

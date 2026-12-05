@@ -120,8 +120,8 @@ payloads minimal. Document every event (fields and one JSON example) in `docs/EV
 |------|------|-------|
 | base | 1.0 | normal spin |
 | ante | 2.0 | normal spin; only the wake chance is higher (`p_wake_ante`), same reels |
-| bonus | ~100 (final from §6) | buy: the first spin is a normal spin whose final board is forced to exactly 4 Scatters |
-| super | ~400 (final from §6) | buy: the first spin is a normal spin whose final board is forced to exactly 5 Scatters |
+| bonus | 200 (owner, 5 Dec 2026) | buy: the first spin is a normal spin whose final board is forced to exactly 4 Scatters |
+| super | 400 (owner, 5 Dec 2026) | buy: the first spin is a normal spin whose final board is forced to exactly 5 Scatters |
 
 Every mode: `rtp=0.965`, `max_win=50000`. Set up distributions as in the sample games (zero win, base wins,
 bonus trigger, super trigger, forced wincap) so that every mode's books contain 50,000x outcomes. Dedicated reel
@@ -138,7 +138,8 @@ base standard deviation >= 0.6; volatility as high as possible while every mode 
 ## 6. Buy prices
 
 Simulate the bonus and super features with all weights 1 and measure their mean payout. Propose
-`price ≈ mean / 0.965`, rounded to a clean value. If a measured mean is more than ±30% away from 100x or 400x,
+`price ≈ mean / 0.965`, rounded to a clean value (owner's prices since 5 Dec 2026: bonus 200x, super 400x). If a
+measured mean is more than ±30% away from them,
 report it in the pull request instead of changing rules or mechanics: prices are the owner's decision.
 
 ## 7. Runs in this pull request (development size)

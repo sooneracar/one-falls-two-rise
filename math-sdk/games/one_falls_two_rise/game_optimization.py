@@ -5,15 +5,15 @@ inside a fence a weight so that the fence hits its RTP and hit rate. The fence v
 with tools/natural_stats.py (books with all weights 1, and 200,000 unforced base and ante spins). Bonus and super
 have their own fences, so a super triggered in the base game keeps the value of a bought super.
 
-- base: bonus (4 Scatters) 1 in 245 spins, mean 99.7x (natural, 0x bonuses left out); super (5+ Scatters) 1 in 3,400,
-  mean 382.2x (natural ratio of 4 to 5+ Scatters about 14 : 1); base-game wins (with and without the creature) on
-  1 spin in 3.68 (natural 27.2 %) with the rest of the RTP: 0.436 (natural 0.43-0.48, heavy tail from the creature);
-  the max win 0.01 (1 in 5 million spins).
+- base: bonus (4 Scatters) 1 in 470 spins, mean 218.5x; super (5+ Scatters) 1 in 6,700, mean 388.4x (both natural
+  means, 0x features left out; 470 : 6,700 keeps the natural ratio of 4 to 5+ Scatters, about 14 : 1); base-game wins
+  (with and without the creature) on 1 spin in 3.68 (natural 27.2 %) with the rest of the RTP: 0.432 (natural
+  0.43-0.48, heavy tail from the creature); the max win 0.01 (1 in 5 million spins).
 - ante (2x cost, only the wake chance is higher): the same bonus and super frequencies and values (half the RTP share
-  of the 2x cost); base-game wins on 1 spin in 3.38 (natural 29.6 %) return 0.695 of the cost (4.7x per win); the max
+  of the 2x cost); base-game wins on 1 spin in 3.38 (natural 29.6 %) return 0.694 of the cost (4.7x per win); the max
   win 0.01 (1 in 2.5 million spins).
-- bonus / super buy: the free spins return 0.96 of the cost (natural mean 98x / 382x), the max win 0.005 (1 in 100,000
-  bonus buys, 1 in 25,000 super buys).
+- bonus (200x) / super (400x) buy: the free spins return 0.96 of the cost (natural mean 214.5x / 385.1x), the max win
+  0.005 (1 in 50,000 bonus buys, 1 in 25,000 super buys).
 
 Volatility (T9: as high as possible while every mode passes Studio's risk checks): the max win gets 1 % of the RTP in
 base and ante, 0.5 % in the buy modes; this roughly doubles the base-game standard deviation and keeps every risk measure
@@ -29,8 +29,8 @@ from optimization_program.optimization_config import (
 
 RTP = 0.965
 WINCAP_RTP = {"base": 0.01, "ante": 0.01, "bonus": 0.005, "super": 0.005}  # share of the cost returned by 50,000x
-BONUS_HIT_RATE, BONUS_AVG_WIN = 245, 99.7  # base and ante: 1 in N spins, mean win in base bets
-SUPER_HIT_RATE, SUPER_AVG_WIN = 3400, 382.2
+BONUS_HIT_RATE, BONUS_AVG_WIN = 470, 218.5  # base and ante: 1 in N spins, mean win in base bets
+SUPER_HIT_RATE, SUPER_AVG_WIN = 6700, 388.4
 BASE_HIT_RATE = 3.68  # base-game wins (no feature): 1 in N base spins
 ANTE_HIT_RATE = 3.38  # same in the ante mode (the creature wakes more often)
 

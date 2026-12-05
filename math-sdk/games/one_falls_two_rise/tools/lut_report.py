@@ -21,7 +21,7 @@ from utils.rgs_verification import (
 
 GAME_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LIBRARY = os.path.join(GAME_DIR, "library")
-MODES = [("base", 1.0), ("ante", 2.0), ("bonus", 100.0), ("super", 400.0)]
+MODES = [("base", 1.0), ("ante", 2.0), ("bonus", 200.0), ("super", 400.0)]
 
 
 def feature_books(mode: str) -> dict:

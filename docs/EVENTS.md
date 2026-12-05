@@ -32,7 +32,8 @@ Each free spin:
 ```
 updateFreeSpin → reveal
 [headLand]                                             the heads that waited in the creature land again
-[headWake → headLand]
+[headWake → headLand]                                  always on the first free spin of a bonus (GDD 8); never on
+                                                       the super's first spin (it already has 3 heads)
 ( winInfo → [headCut] → tumbleBoard )*                 one chain; cut heads do not regrow during the spin
 [setWin] → setTotalWin
 [freeSpinRetrigger]                                    3+ Scatters: +5 spins

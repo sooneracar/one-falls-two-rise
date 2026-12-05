@@ -28,8 +28,11 @@ class GameExecutables(GameCalculations):
         return self.get_current_distribution_conditions().get(name, getattr(self.config, name))
 
     def wake_chance(self) -> float:
-        """Chance that the creature wakes up: highest in free spins, higher in the ante mode than in the base mode."""
+        """Chance that the creature wakes up: highest in free spins, higher in the ante mode than in the base mode.
+        On the first free spin of a feature it always wakes (GDD 8); the super already has 3 heads, so it lands none."""
         if self.gametype == self.config.freegame_type:
+            if self.fs == rules.SURE_WAKE_SPIN:
+                return 1.0
             return self.tunable("p_wake_fs")
         if self.betmode == "ante":
             return self.tunable("p_wake_ante")

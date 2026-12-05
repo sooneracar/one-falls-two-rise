@@ -6,7 +6,8 @@ Checked for every book:
   (or the round stopped at exactly 50,000x with a wincap event);
 - heads: multipliers x2..x64, never more than 3 alive, never land on a Scatter or a head;
 - every headRegrow follows T4 and every headsWaiting lists the survivors and the regrown heads;
-- features: 4 Scatters = bonus (no heads), 5+ = super (heads x4, x4, x4), 10 spins, +5 per retrigger, spin count;
+- features: 4 Scatters = bonus (no heads, sure wake on the first free spin), 5+ = super (heads x4, x4, x4), 10 spins,
+  +5 per retrigger, spin count;
   the criterion of the book matches its feature; a feature never pays 0x.
 For every replayed book (--replay N per mode): the board is rebuilt through every tumble, every winInfo is
 recomputed (ways, win per symbol, total) and every headCut / explosion is checked.
@@ -240,6 +241,11 @@ def verify_book(book, mode, paytable, replay):
                 chain_cut = []
                 expect_land = list(event["mults"])
         elif kind == "headsWaiting":
+            if in_free and spins_played == 1 and previous != "freeSpinTrigger":
+                if feature == "bonus":
+                    check(woke, "the creature always wakes on the first free spin of a bonus (GDD 8)")
+                else:
+                    check(not woke, "the super's first spin lands no new head (3 heads already)")
             if previous == "freeSpinTrigger":
                 check(feature == "super" and event["mults"] == [4, 4, 4], "only the super starts with heads (3 x4)")
             else:
