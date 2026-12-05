@@ -15,7 +15,8 @@ Files
   tools/make_reels.py    rebuilds the reel strips (deterministic seeds)
   tools/natural_stats.py statistics with all weights 1, and natural base/ante spins (sets the targets)
   tools/natural_weights.py lookup-table weights: natural chances inside each criterion, tilted to hit the targets
-  tools/lut_report.py    numbers of the optimised lookup tables: RTP, frequencies, Studio risk checks
+  tools/lut_report.py    numbers of the final lookup tables: RTP, frequencies, Studio risk checks
+  tools/verify_books.py  independent replay of the books from their events (own ways, tumble and regrow rules)
   tests/                 pytest: rules, game flow, config, optimised lookup tables
 
 Run (from math-sdk/)

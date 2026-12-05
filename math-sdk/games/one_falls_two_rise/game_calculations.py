@@ -5,8 +5,7 @@ from collections import defaultdict
 
 import rules
 from src.executables.executables import Executables
-from src.events.events import win_info_event
-from game_events import tumble_board_event
+from game_events import tumble_board_event, win_info_event
 
 
 class GameCalculations(Executables):

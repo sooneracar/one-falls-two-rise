@@ -333,3 +333,22 @@ def test_t10_paytable_values_have_at_most_two_decimals_and_symbol_wins_are_multi
         for count in (1, 3, 7, 25, 1536):
             win = rules.symbol_win(value, count)
             assert win >= 0.1 and round(win * 10) == pytest.approx(win * 10, abs=1e-9)
+
+
+def test_t10_win_event_amounts_are_exact_hundredths():
+    """The SDK's winInfo truncated meta.winWithoutMult (8.7x -> 869); the game's own event rounds every amount."""
+    from game_events import win_info_event
+
+    gamestate = make_state()
+    gamestate.win_data = {
+        "totalWin": 8.7,
+        "wins": [
+            {"symbol": "L1", "kind": 6, "win": 8.7, "positions": [{"reel": 0, "row": 0}],
+             "meta": {"ways": 144, "winWithoutMult": 8.7}},
+        ],
+    }
+    win_info_event(gamestate)
+    event = gamestate.book.events[-1]
+    assert event["type"] == "winInfo" and event["totalWin"] == 870
+    assert event["wins"][0]["win"] == 870 and event["wins"][0]["meta"] == {"ways": 144, "winWithoutMult": 870}
+    assert event["wins"][0]["positions"] == [{"reel": 0, "row": 1}]

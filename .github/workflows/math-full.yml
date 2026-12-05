@@ -69,8 +69,10 @@ jobs:
           env/bin/python games/one_falls_two_rise/tools/lut_report.py | tee lut_report.txt
           env/bin/python games/one_falls_two_rise/tools/natural_stats.py | tee natural_stats.txt
           env/bin/python games/one_falls_two_rise/tools/natural_stats.py --spins 200000 | tee -a natural_stats.txt
-          # Rounds after the pipeline: the RTP test reads the optimised lookup tables
+          # Rounds after the pipeline: the lookup-table tests read the new tables
           env/bin/python -m pytest games/one_falls_two_rise/tests -q
+          # Independent replay of the books from their events
+          env/bin/python games/one_falls_two_rise/tools/verify_books.py --replay 2000 | tee verify_books.txt
 
       - name: Upload publish files and reports
         uses: actions/upload-artifact@v4
@@ -83,5 +85,6 @@ jobs:
             math-sdk/run.log
             math-sdk/lut_report.txt
             math-sdk/natural_stats.txt
+            math-sdk/verify_books.txt
             docs/reports/PHASE-1-MATH-RAPOR.md
           if-no-files-found: warn

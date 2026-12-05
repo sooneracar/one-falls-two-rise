@@ -8,7 +8,7 @@
 - Studio'nun gönderim kontrollerinde **hiç sorun yok**. Risk kontrollerinin **hepsi her modda geçiyor** (SDK'da 6 grup, 16 ölçü). **Max bahis $1.000.**
 - **Max win (50.000x) her modda ulaşılabilir.**
 - Fiyat önerisi: **bonus 100x, süper bonus 400x.**
-- **60 test** geçiyor.
+- **61 test** geçiyor. 500.000 kitabın hepsi bağımsız kontrolden hatasız geçti.
 
 Sayılar tam boy simülasyondan: ana oyun 200.000, ante 200.000, bonus 50.000, süper 50.000 tur.
 
@@ -117,6 +117,21 @@ Bütün ağırlıklar 1 iken ölçülen ortalamalar, fiyat ≈ ortalama ÷ 0,965
   - ~630.000 spinde bir 5.000x ve üstü.
 - Bu, GDD'deki "ekstrem volatilite"nin karşılığı. Oyuncu tarafında bonusların sık sık az ödemesi şikâyet konusu olabilir.
 
+## Bağımsız kontrol
+
+`tools/verify_books.py` oyunun kodunu hiç kullanmıyor. Kendi yol hesabı (T1, T2, T10), kendi tumble'ı (T5) ve kendi yeniden büyüme kuralıyla (T4) kitapları olaylardan yeniden oynatıyor.
+
+- **500.000 kitabın hepsinde** şunlara bakıldı:
+  - ödeme toplamları ve max win;
+  - baş sayısı (en fazla 3) ve çarpanlar (x2–x64);
+  - her yeniden büyüme (T4) ve bekleyen başlar;
+  - spin ve +5 sayıları;
+  - bonus/süper eşleşmesi;
+  - hiçbir özelliğin 0x bitmemesi.
+- **16.096 kitap** baştan sona yeniden kuruldu: her tumble sonrası tahta, her kazancın yol sayısı ve tutarı, kesilen her baş ve patlayan her hücre ayrıca hesaplandı.
+- Sonuç: **hata yok.**
+- Kontrol SDK'da küçük bir hata da buldu: kazanç olayındaki `winWithoutMult` alanı aşağı kırpılıyordu (8,7x → 869). Ödemeleri etkilemiyordu. Oyun artık kendi, doğru yuvarlanan olayını kullanıyor.
+
 ## Nasıl üretildi, nasıl tekrar üretilir
 
 `math-sdk/` klasöründen:
@@ -126,6 +141,7 @@ env/bin/python -m pytest games/one_falls_two_rise/tests -q
 env/bin/python games/one_falls_two_rise/run.py --base 200000 --ante 200000 --bonus 50000 --super 50000
 env/bin/python games/one_falls_two_rise/tools/lut_report.py
 env/bin/python games/one_falls_two_rise/tools/natural_stats.py --spins 200000
+env/bin/python games/one_falls_two_rise/tools/verify_books.py --replay 2000
 ```
 
 - Tam boy çalıştırma bu makinede ~6,5 dakika sürdü.

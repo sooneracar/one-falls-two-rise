@@ -24,6 +24,28 @@ def _head(reel: int, row: int, mult: int) -> dict:
     return {"reel": reel, "row": row + 1, "mult": mult}
 
 
+def _hundredths(amount: float, cap: float) -> int:
+    return int(round(min(amount, cap) * 100))
+
+
+def win_info_event(gamestate) -> None:
+    """The SDK's winInfo event (same payload), but meta.winWithoutMult is rounded like every other amount: the SDK
+    truncates it (8.7x -> 869 instead of 870)."""
+    cap = gamestate.config.wincap
+    wins = []
+    for win in gamestate.win_data["wins"]:
+        wins.append(
+            {
+                "symbol": win["symbol"],
+                "kind": win["kind"],
+                "win": _hundredths(win["win"], cap),
+                "positions": [{"reel": pos["reel"], "row": pos["row"] + 1} for pos in win["positions"]],
+                "meta": {"ways": win["meta"]["ways"], "winWithoutMult": _hundredths(win["meta"]["winWithoutMult"], cap)},
+            }
+        )
+    _add(gamestate, EventConstants.WIN_DATA.value, totalWin=_hundredths(gamestate.win_data["totalWin"], cap), wins=wins)
+
+
 def head_wake_event(gamestate, count: int) -> None:
     """The creature wakes up and sends ``count`` heads (1 or 2)."""
     _add(gamestate, HEAD_WAKE, count=count)
