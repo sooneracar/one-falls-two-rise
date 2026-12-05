@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>ONE FALLS, TWO RISE</title>
+  <link rel="icon" href="assets/img/symbols/wild.webp">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="vendor/gsap.min.js"></script>
+</head>
+<body>
+  <div id="game"></div>
+
+  <div id="ui-stage" class="landscape">
+    <button id="btn-menu" class="round menu" aria-label="Menu"></button>
+
+    <div id="buy-box">
+      <button id="btn-buy" class="buy"><span>BUY BONUS</span></button>
+      <button id="btn-ante" class="pill" aria-pressed="false"><span class="t">ANTE</span><span class="s">2x bet · more heads</span></button>
+    </div>
+
+    <div id="spin-box">
+      <button id="btn-minus" class="round minus" aria-label="Lower bet"></button>
+      <button id="btn-spin" class="spin" aria-label="Spin"><span id="auto-left"></span></button>
+      <button id="btn-plus" class="round plus" aria-label="Raise bet"></button>
+      <button id="btn-turbo" class="round turbo" aria-label="Turbo" aria-pressed="false"></button>
+      <button id="btn-auto" class="round auto" aria-label="Autoplay"></button>
+    </div>
+
+    <div id="info-bar">
+      <div class="field"><span class="k">BALANCE</span><span class="v" id="val-balance">-</span></div>
+      <div class="field"><span class="k">BET</span><span class="v" id="val-bet">-</span></div>
+      <div class="field"><span class="k">WIN</span><span class="v" id="val-win">-</span></div>
+    </div>
+
+    <div id="auto-menu" class="popover" hidden>
+      <div class="title">AUTOPLAY</div>
+      <div class="row"><button data-n="10">10</button><button data-n="25">25</button><button data-n="50">50</button><button data-n="100">100</button></div>
+    </div>
+
+    <div id="buy-panel" class="modal" hidden>
+      <div class="cards">
+        <div class="card bonus">
+          <div class="card-title">BONUS</div>
+          <div class="card-price" id="price-bonus">-</div>
+          <button class="card-buy" data-mode="bonus">BUY</button>
+        </div>
+        <div class="card super">
+          <div class="card-title">SUPER BONUS</div>
+          <div class="card-price" id="price-super">-</div>
+          <button class="card-buy" data-mode="super">BUY</button>
+        </div>
+      </div>
+      <button id="buy-close" class="close" aria-label="Close">×</button>
+    </div>
+
+    <div id="replay-panel" class="modal" hidden>
+      <div class="replay-box">
+        <div class="replay-title">BET REPLAY</div>
+        <div class="replay-line" id="replay-mode">-</div>
+        <div class="replay-line" id="replay-bet">-</div>
+        <div class="replay-line" id="replay-spent">-</div>
+        <button id="replay-start" class="card-buy">START REPLAY</button>
+      </div>
+    </div>
+
+    <div id="toast" hidden></div>
+  </div>
+
+  <div id="loading"><img src="assets/img/ui/logo.webp" alt="ONE FALLS, TWO RISE"><div id="load-text">LOADING</div></div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

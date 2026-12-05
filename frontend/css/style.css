@@ -1,0 +1,221 @@
+/* ONE FALLS, TWO RISE - HTML UI. The #ui-stage box has the size of the design frame (1920x1080 landscape,
+   1080x1920 portrait) and is scaled with the same transform as the Pixi scene (js/layout.js), so every position
+   below is in design pixels. Game art is raster (assets/img); CSS only places and sizes it. */
+
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #050807;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+  font-family: Georgia, "Times New Roman", serif;
+}
+
+#game, #game canvas { position: fixed; inset: 0; width: 100%; height: 100%; }
+
+#ui-stage { position: fixed; left: 0; top: 0; transform-origin: 0 0; pointer-events: none; }
+#ui-stage.landscape { width: 1920px; height: 1080px; }
+#ui-stage.portrait { width: 1080px; height: 1920px; }
+#ui-stage button, #ui-stage .modal, #ui-stage .popover { pointer-events: auto; }
+
+button {
+  border: 0;
+  padding: 0;
+  background: transparent center / contain no-repeat;
+  cursor: pointer;
+  color: #ffe6a3;
+  font-family: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+button:disabled { filter: grayscale(0.7) brightness(0.6); cursor: default; }
+button:not(:disabled):active { transform: scale(0.94); }
+
+.gold {
+  color: #ffe6a3;
+  text-shadow: 0 3px 0 #3b2304, 0 0 12px rgba(0, 0, 0, 0.8);
+}
+
+/* ---------- round buttons (raster) */
+.round { position: absolute; width: 104px; height: 104px; }
+.round.menu { background-image: url(../assets/img/ui/btn_menu.webp); }
+.round.minus { background-image: url(../assets/img/ui/btn_minus.webp); }
+.round.plus { background-image: url(../assets/img/ui/btn_plus.webp); }
+.round.turbo { background-image: url(../assets/img/ui/btn_turbo.webp); }
+.round.auto { background-image: url(../assets/img/ui/btn_autoplay.webp); }
+.round[aria-pressed="true"] { filter: drop-shadow(0 0 14px #ffd36b) brightness(1.25); }
+
+.spin {
+  position: absolute;
+  width: 210px;
+  height: 210px;
+  background-image: url(../assets/img/ui/btn_spin.webp);
+  font-size: 56px;
+  font-weight: 700;
+}
+.spin.auto-on { filter: drop-shadow(0 0 18px #ffd36b); }
+#auto-left { display: block; color: #ffe6a3; text-shadow: 0 3px 0 #3b2304, 0 0 10px #000; }
+
+/* ---------- buy and ante */
+#buy-box { position: absolute; }
+.buy {
+  position: absolute;
+  width: 300px;
+  height: 189px;
+  background-image: url(../assets/img/ui/plate_corners.webp);
+  font-size: 38px;
+  font-weight: 700;
+  line-height: 1.05;
+  color: #ffe6a3;
+  text-shadow: 0 3px 0 #3b2304, 0 0 10px #000;
+}
+.buy span { display: block; padding: 0 46px; }
+.pill {
+  position: absolute;
+  width: 300px;
+  height: 116px;
+  background-image: url(../assets/img/ui/plate_wide_thin.webp);
+  background-size: 100% 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.pill .t { font-size: 38px; font-weight: 700; color: #ffe6a3; }
+.pill .s { font-size: 22px; color: #e9d9b0; }
+.pill[aria-pressed="true"] { filter: drop-shadow(0 0 16px #6dff9b) brightness(1.2); }
+.pill[aria-pressed="true"] .t::after { content: " ON"; color: #8dffb0; }
+
+/* ---------- info bar */
+#info-bar {
+  position: absolute;
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  background: url(../assets/img/ui/plate_wide_thin.webp) center / 100% 100% no-repeat;
+}
+#info-bar .field { display: flex; flex-direction: column; align-items: center; min-width: 30%; }
+#info-bar .k { font-size: 26px; letter-spacing: 3px; color: #d8c48f; }
+#info-bar .v { font-size: 44px; font-weight: 700; color: #ffe6a3; text-shadow: 0 3px 0 #3b2304; white-space: nowrap; }
+
+/* ---------- landscape positions */
+.landscape .round.menu { left: 40px; top: 950px; }
+.landscape #buy-box { left: 170px; top: 470px; }
+.landscape .buy { left: 0; top: 0; }
+.landscape .pill { left: 0; top: 230px; }
+.landscape .spin { left: 1555px; top: 500px; }
+.landscape .round.minus { left: 1430px; top: 553px; }
+.landscape .round.plus { left: 1780px; top: 553px; }
+.landscape .round.turbo { left: 1530px; top: 740px; }
+.landscape .round.auto { left: 1690px; top: 740px; }
+.landscape #info-bar { left: 420px; top: 948px; width: 1080px; height: 116px; }
+.landscape #auto-menu { left: 1440px; top: 860px; }
+
+/* ---------- portrait positions (the frame grows on tall phones: --ui-shift moves the controls down) */
+.portrait { --ui-shift: 0px; --board-shift: 0px; }
+.portrait .round.menu { left: 30px; top: calc(1790px + var(--ui-shift)); }
+.portrait #buy-box { left: 0; top: 0; }
+.portrait .buy { left: 24px; top: calc(1600px + var(--ui-shift)); width: 250px; height: 158px; font-size: 32px; }
+.portrait .buy span { padding: 0 38px; }
+.portrait .pill { left: 806px; top: calc(1620px + var(--ui-shift)); width: 250px; height: 112px; }
+.portrait .spin { left: 435px; top: calc(1595px + var(--ui-shift)); }
+.portrait .round.minus { left: 300px; top: calc(1650px + var(--ui-shift)); }
+.portrait .round.plus { left: 676px; top: calc(1650px + var(--ui-shift)); }
+.portrait .round.turbo { left: 330px; top: calc(1800px + var(--ui-shift)); width: 96px; height: 96px; }
+.portrait .round.auto { left: 654px; top: calc(1800px + var(--ui-shift)); width: 96px; height: 96px; }
+.portrait #info-bar { left: 40px; top: calc(1462px + (var(--board-shift) + var(--ui-shift)) / 2); width: 1000px; height: 116px; }
+.portrait #auto-menu { left: 340px; top: calc(1560px + var(--ui-shift)); }
+
+/* ---------- small windows (popout S, small phones): larger text */
+.small #info-bar .k { font-size: 34px; letter-spacing: 2px; }
+.small #info-bar .v { font-size: 58px; }
+.small .pill .s { display: none; }
+.small .pill .t { font-size: 46px; }
+.small .buy { font-size: 46px; }
+
+/* ---------- popover, modals */
+.popover {
+  position: absolute;
+  padding: 18px 26px 24px;
+  background: url(../assets/img/ui/plate_info.webp) center / 100% 100% no-repeat;
+  text-align: center;
+}
+.popover .title { font-size: 30px; letter-spacing: 4px; color: #d8c48f; margin-bottom: 10px; }
+.popover .row { display: flex; gap: 14px; }
+.popover .row button { font-size: 40px; font-weight: 700; min-width: 86px; padding: 6px 0; }
+
+.modal {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.72);
+}
+.modal[hidden], .popover[hidden], #toast[hidden] { display: none; }
+.cards { display: flex; gap: 60px; }
+.portrait .cards { flex-direction: column; gap: 40px; }
+.card {
+  position: relative;
+  width: 420px;
+  height: 592px;
+  background: center / 100% 100% no-repeat;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.portrait .card { width: 480px; height: 676px; }
+.card.bonus { background-image: url(../assets/img/bonus/buy_card_bonus.webp); }
+.card.super { background-image: url(../assets/img/bonus/buy_card_super.webp); }
+.card-title { margin-top: 56%; font-size: 44px; font-weight: 700; color: #ffe6a3; text-shadow: 0 3px 0 #3b2304; }
+.card-price { margin-top: 13%; font-size: 52px; font-weight: 700; color: #ffffff; text-shadow: 0 3px 0 #3b2304; }
+.card-buy {
+  margin-top: 3%;
+  width: 260px;
+  height: 92px;
+  background-image: url(../assets/img/ui/plate_wide_thin.webp);
+  background-size: 100% 100%;
+  font-size: 40px;
+  font-weight: 700;
+}
+.close { position: absolute; right: 40px; top: 30px; font-size: 90px; line-height: 1; color: #ffe6a3; }
+
+.replay-box {
+  width: 820px;
+  padding: 50px 40px 60px;
+  background: url(../assets/img/bonus/bonus_end_panel.webp) center / 100% 100% no-repeat;
+  text-align: center;
+}
+.replay-title { font-size: 58px; font-weight: 700; color: #ffe6a3; text-shadow: 0 3px 0 #3b2304; margin-bottom: 18px; }
+.replay-line { font-size: 34px; color: #f4e8c8; margin: 8px 0; }
+.replay-box .card-buy { margin-top: 26px; width: 380px; }
+
+#toast {
+  position: absolute;
+  left: 50%;
+  top: 40px;
+  transform: translateX(-50%);
+  max-width: 80%;
+  padding: 22px 40px;
+  background: url(../assets/img/ui/plate_info.webp) center / 100% 100% no-repeat;
+  font-size: 34px;
+  color: #ffe6a3;
+  text-align: center;
+}
+
+/* ---------- loading */
+#loading {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3vmin;
+  background: #050807;
+  z-index: 10;
+}
+#loading img { width: min(60vw, 70vh); }
+#load-text { font-size: max(14px, 2.6vmin); letter-spacing: 0.4em; color: #d8c48f; }
+#loading.done { display: none; }

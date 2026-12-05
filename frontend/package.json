@@ -1,0 +1,10 @@
+{
+  "name": "one-falls-two-rise-frontend",
+  "private": true,
+  "type": "module",
+  "description": "ONE FALLS, TWO RISE frontend (no build step; this folder is the upload folder)",
+  "scripts": {
+    "replay": "node tools/replay_books.mjs",
+    "views": "python3 tools/check_views.py"
+  }
+}

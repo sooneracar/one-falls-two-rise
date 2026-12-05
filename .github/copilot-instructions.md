@@ -9,7 +9,7 @@ before approving the next one.
    pull request and stop. Never start the next phase and never add work that belongs to a later phase.
 2. **The GDD is law.** `docs/GDD.md` §1 and §2 are the owner's locked rules, word for word (Turkish governs).
    Implement them exactly. Do not add features, modes, symbols, values or options the GDD does not state.
-   §3 (T1–T9) defines how ambiguous points are implemented: follow it exactly. §4 lists the only tunable
+   §3 (T1–T10) defines how ambiguous points are implemented: follow it exactly. §4 lists the only tunable
    parameters: choose them, justify them and report them.
 3. **Never guess game behaviour.** If a point that changes what the player sees or wins is still unclear, or a
    rule conflicts with an Engine requirement, do not invent a solution: describe it in the pull request under
