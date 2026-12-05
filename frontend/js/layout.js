@@ -30,7 +30,21 @@ export const FRAMES = {
  * height and the controls by 80 %, so a 19.5:9 phone is filled instead of letterboxed. `small` marks windows where
  * the frame is shown at less than 42 % (popout S, small phones): the UI uses larger text there.
  */
+/** Safe-area insets (notches, rounded corners, home bar), read from a CSS probe with env(safe-area-inset-*). */
+function safeInsets() {
+  const probe = typeof document !== 'undefined' && document.getElementById('safe-probe');
+  if (!probe) return { top: 0, right: 0, bottom: 0, left: 0 };
+  const cs = getComputedStyle(probe);
+  const n = (v) => parseFloat(v) || 0;
+  return { top: n(cs.paddingTop), right: n(cs.paddingRight), bottom: n(cs.paddingBottom), left: n(cs.paddingLeft) };
+}
+
+/** The frame fits inside the safe area; the background still fills the whole window (width / height). */
 export function currentLayout(width = window.innerWidth, height = window.innerHeight) {
+  const inset = safeInsets();
+  const full = { width, height };
+  width = Math.max(1, width - inset.left - inset.right);
+  height = Math.max(1, height - inset.top - inset.bottom);
   const orientation = height > width ? 'portrait' : 'landscape';
   const base = FRAMES[orientation];
   let frame = base;
@@ -49,9 +63,9 @@ export function currentLayout(width = window.innerWidth, height = window.innerHe
     uiShift: extra * 0.8,
     boardShift: extra * 0.4,
     small: scale < 0.42,
-    offsetX: (width - frame.w * scale) / 2,
-    offsetY: (height - frame.h * scale) / 2,
-    width,
-    height,
+    offsetX: inset.left + (width - frame.w * scale) / 2,
+    offsetY: inset.top + (height - frame.h * scale) / 2,
+    width: full.width,
+    height: full.height,
   };
 }
