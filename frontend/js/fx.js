@@ -3,8 +3,8 @@
 // light to what is behind them instead of covering it.
 //
 // Time: round animations are made with A.to / A.fromTo / A.timeline / A.call, which scale every duration by
-// clock.k (1 = normal, 0.4 = turbo, less while the player hurries the round). The speed is applied when an animation
-// is created, so changing it never disturbs animations already running. Ambient life uses plain GSAP / real time.
+// clock.k (1.3 at normal speed, 0.4 in turbo; scene.js). The speed is applied when an animation is created, so
+// changing it never disturbs animations already running. Ambient life uses plain GSAP / real time.
 
 import { Sprite } from '../vendor/pixi.esm.js';
 

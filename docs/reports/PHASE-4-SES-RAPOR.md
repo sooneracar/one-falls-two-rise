@@ -43,6 +43,24 @@ için hepsi 1.0'da.
   - Efektler ve ana müzik arka planda yükleniyor.
   - Bonus müziği ilk bonusta, scatter kutlaması sürerken yükleniyor.
 
+## İkinci video (5 Aralık, sesli oynanış) ve düzeltmeler
+
+- **"Bonusta oyun bir ara kendi kendine turbodaymış gibi hızlandı":** sebebi Aşama 3'te eklediğim "ekrana dokununca
+  turun kalanını hızlandır" özelliğiydi.
+  - Bonusta ekrana dokununca, sayaç ya da kart açık değilse, turun geri kalanı turbo hızında akıyordu.
+  - Bu özelliği tamamen kaldırdım. Artık dokunmak (ya da boşluk tuşu) yalnızca açık olan sayacı ya da bonus kartını
+    sonuna atlatıyor, başka hiçbir şeyi değiştirmiyor.
+  - Hızı yalnızca turbo butonu değiştiriyor.
+- **"Ekran açılınca ana müzik çalsın, sesi alttan hafifçe yükselsin":** ana müzik ve mağara ortamı oyun açılır açılmaz
+  başlıyor ve sessizlikten 3 saniyede yükseliyor.
+  - Tarayıcılar buna ancak oyunu açan sayfa oyuncunun tıklamasını oyuna aktardıysa izin veriyor. Stake'te oyunu
+    açtığın tıklama bu izni verebiliyor.
+  - İzin yoksa müzik ilk dokunuşta, yine aynı yumuşak yükselişle başlıyor. Claude içindeki test önizlemesi muhtemelen
+    bu durumda.
+- **Kayıtta benim fark ettiğim:** ses kaydında üst üste binen seslerde tepe seviyesi 38 kez 0 dBFS'yi hafifçe aştı (en
+  fazla 1,08). Ana çıkışa bir sınırlayıcı (limiter) ekledim, artık kırpılma (cızırtı) olmuyor. Seslerin birbirine göre
+  dengesi değişmedi.
+
 ## Kontroller
 
 | Kontrol | Sonuç |

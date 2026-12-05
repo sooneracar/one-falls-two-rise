@@ -53,8 +53,8 @@ in the creature), `js/scene.js` (board, wins, features, celebrations). `tools/la
   a spark fountain; the bonus end panel shows the tier under the amount. Max win 50,000x has its own banner. Never a
   celebration for a round that lost money.
 - Pace: at normal speed every round animation runs at 1.3x its written duration (owner's note: too fast); turbo at
-  0.4x. A tap on the game (or Space) during a round plays the rest faster; during a count-up or a feature card it
-  jumps to the end.
+  0.4x. A tap on the game (or Space) during a count-up or a feature card jumps to its end; a tap anywhere else changes
+  nothing (Phase 4: the "tap to hurry" was removed after the owner saw a bonus speed up by itself).
 
 ## 5. Also in this phase
 

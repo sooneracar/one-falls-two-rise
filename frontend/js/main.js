@@ -24,7 +24,7 @@ const state = {
 const ui = new UI({
   spin: () => {
     if (state.autoLeft > 0) stopAuto();
-    else if (state.busy) scene.hurry(); // Space during a round: skip the count-up or speed up the rest
+    else if (state.busy) scene.skip(); // Space during a round: a count-up or a feature card jumps to its end
     else spin('base');
   },
   betDown: () => changeBet(-1),

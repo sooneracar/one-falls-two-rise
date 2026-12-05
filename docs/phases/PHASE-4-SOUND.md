@@ -11,7 +11,11 @@ delivered, with their manifests (loop points, durations). Levels are pre-balance
 - Loops (music, anticipation, win counter, cave ambience) play only between their manifest loop points
   (`loopStart` / `loopEnd`), never the whole file, with a short fade-in.
 - Variants: a random one, never the same twice in a row; land, burst and click also vary their rate by ±3 %.
-- Browsers block sound until the player touches the page: the first tap starts the ambience and the music.
+- The base music and the cave ambience start as soon as the game opens, rising from silence over 3 s (owner's
+  note). Browsers allow that only when the page that opened the game passed on the player's click; otherwise they
+  start with the first touch, with the same fade-in.
+- A limiter on the master output keeps stacked sounds from clipping (the owner's recording peaked just over 0 dBFS);
+  the master gain 0.89 offsets the limiter's makeup gain, so the delivered levels stay as they are.
 - Sound stops while the game is hidden (another tab, phone locked) and comes back with it.
 - Loading never delays the game: effects and the base music load after the scene; the bonus music and the win sting
   load the first time they are needed.
@@ -41,7 +45,10 @@ delivered, with their manifests (loop points, durations). Levels are pre-balance
 | BIG / MEGA / EPIC tier reached, max win | s21 / s22 / s23 (max win s23), m3 win sting with the music ducked |
 | Always | s24 cave ambience, m1 base music (m2 in free spins) |
 
-Turbo and hurry do not change the sounds, only when they start. A skipped count-up stops its counter loop.
+Turbo does not change the sounds, only when they start. A skipped count-up stops its counter loop.
+
+Also in this phase: the "tap to hurry" of Phase 3 is gone (owner's note: a bonus seemed to speed up by itself). A tap
+or Space only skips a count-up or a feature card that is on screen.
 
 ## Sound button
 

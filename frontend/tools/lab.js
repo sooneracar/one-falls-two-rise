@@ -25,7 +25,7 @@ async function loadBooks() {
 }
 
 const scene = new Scene();
-const ui = new UI({ spin: () => scene.hurry(), betDown() {}, betUp() {}, toggleTurbo() {}, toggleAnte() {}, buy() {}, autoplay() {}, stopAuto() {}, toggleSound() { sound.setEnabled(!sound.enabled); ui.setSound(sound.enabled); } });
+const ui = new UI({ spin: () => scene.skip(), betDown() {}, betUp() {}, toggleTurbo() {}, toggleAnte() {}, buy() {}, autoplay() {}, stopAuto() {}, toggleSound() { sound.setEnabled(!sound.enabled); ui.setSound(sound.enabled); } });
 const lab = { done: false, log: [], scene, sound };
 sound.log = []; // every sound played: [ms, name]
 window.lab = lab;

@@ -2,9 +2,10 @@
 // symbols, heads with their multiplier tags, free-spin counter, banners and celebrations. The book events drive
 // everything (player.js); every round method returns a Promise that resolves when its animation is done.
 //
-// Timing: durations are written for normal speed and scaled by fx.js (clock.k) when an animation is created: turbo,
-// and "hurry" (a tap on the game, or Space, during a round) make the rest of the round faster. Ambient life (mist,
-// embers, eye glow) runs on real time. A tap during a count-up or a feature card jumps to its end.
+// Timing: durations are written for normal speed and scaled by fx.js (clock.k) when an animation is created; only
+// turbo changes the speed. Ambient life (mist, embers, eye glow) runs on real time. A tap (or Space) during a count-up
+// or a feature card jumps to its end; a tap anywhere else changes nothing (owner's note: the bonus seemed to speed up
+// by itself after a tap).
 // Raster art only (OFTR_assets_v1); Pixi Graphics is used for masks only.
 
 import { Application, Assets, Container, FillGradient, Graphics, NineSliceSprite, Sprite, Text } from '../vendor/pixi.esm.js';
@@ -86,7 +87,6 @@ function goldStyle(size, extra = {}) {
 export class Scene {
   constructor() {
     this._speed = 1;
-    this.hurried = false;
     this.roundRunning = false;
     this.currency = 'USD';
     this.inFreeSpins = false;
@@ -110,21 +110,15 @@ export class Scene {
   }
 
   applySpeed() {
-    clock.k = this._speed * (this._speed >= 1 ? PACE : 1) * (this.hurried ? 0.35 : 1);
+    clock.k = this._speed * (this._speed >= 1 ? PACE : 1);
   }
 
-  /** A tap on the game (or Space) during a round: skip the count-up on screen, or play the rest of the round faster. */
-  hurry() {
-    if (this.onSkip) {
-      const skip = this.onSkip;
-      this.onSkip = null;
-      skip();
-      return;
-    }
-    if (this.roundRunning && !this.hurried) {
-      this.hurried = true;
-      this.applySpeed();
-    }
+  /** A tap on the game (or Space): a count-up or a feature card on screen jumps to its end. Nothing else. */
+  skip() {
+    if (!this.onSkip) return;
+    const skip = this.onSkip;
+    this.onSkip = null;
+    skip();
   }
 
   async init(parent) {
@@ -149,7 +143,7 @@ export class Scene {
     this.app.stage.addChild(this.bg, this.bgBonus, this.game);
     this.app.stage.eventMode = 'static';
     this.app.stage.hitArea = this.app.screen;
-    this.app.stage.on('pointerdown', () => this.hurry());
+    this.app.stage.on('pointerdown', () => this.skip());
 
     // layers, bottom to top (kept for the whole session; build() refills them)
     this.world = new Container(); // dimmed while the creature is awake or a celebration is on
@@ -637,15 +631,11 @@ export class Scene {
   async roundStart({ cost } = {}) {
     this.roundRunning = true;
     this.cost = cost || 0;
-    this.hurried = false;
-    this.applySpeed();
   }
 
   async roundEnd() {
     this.roundRunning = false;
     this.onSkip = null;
-    this.hurried = false;
-    this.applySpeed();
     if (this.dimLevel.v !== 1) this.dim(1, 0.3);
     if (this.pendingLayout) {
       await Promise.all([...this.creature.flights]);

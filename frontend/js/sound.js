@@ -3,7 +3,10 @@
 //
 // - Loops (music, anticipation, win counter, cave ambience) play only between their manifest loop points.
 // - Opus/WebM where the browser decodes it, MP3 otherwise (tried per file).
-// - Browsers keep audio locked until the player touches the page: the first touch starts the ambience and music.
+// - The base music and the ambience start as soon as the game opens, rising gently from silence (owner's note).
+//   Browsers allow that only when the page that opened the game passed on the player's click; otherwise they start
+//   with the player's first touch, with the same fade-in.
+// - A limiter on the master output keeps stacked sounds from clipping.
 // - A one-shot that is not decoded yet, or asked for while muted or hidden, is skipped (never played late).
 
 const BASE = 'assets/audio/';
@@ -53,8 +56,17 @@ class Sound {
       return;
     }
     const c = this.ctx;
+    // limiter: only the loudest peaks of stacked sounds are held under 0 dBFS (gain 0.89 offsets its makeup gain)
+    this.limiter = c.createDynamicsCompressor();
+    this.limiter.threshold.value = -2;
+    this.limiter.knee.value = 2;
+    this.limiter.ratio.value = 12;
+    this.limiter.attack.value = 0.003;
+    this.limiter.release.value = 0.25;
+    this.limiter.connect(c.destination);
     this.master = c.createGain();
-    this.master.connect(c.destination);
+    this.master.gain.value = 0.89;
+    this.master.connect(this.limiter);
     this.musicBus = c.createGain();
     this.musicBus.connect(this.master);
     this.sfxBus = c.createGain();
@@ -63,6 +75,14 @@ class Sound {
     const unlock = () => this.unlock();
     for (const type of ['pointerdown', 'touchend', 'keydown']) window.addEventListener(type, unlock, { capture: true, passive: true });
     document.addEventListener('visibilitychange', () => this.apply());
+    // the browser may let audio run without a touch: then the music starts as soon as the game is open
+    c.addEventListener?.('statechange', () => {
+      if (c.state === 'running' && !this.started && this.enabled && !document.hidden) {
+        this.started = true;
+        this.startBed();
+      }
+    });
+    if (!document.hidden) c.resume?.().catch(() => {});
   }
 
   /** After the scene: manifests and buffers load in the background. */
@@ -72,10 +92,12 @@ class Sound {
     const [sfx, music] = await Promise.all([fetchJson(`${BASE}sfx/manifest.json`), fetchJson(`${BASE}music/manifest.json`)]);
     for (const [name, e] of Object.entries(sfx || {})) this.add(name, e, 'sfx');
     for (const [name, e] of Object.entries(music || {})) this.add(name, e, 'music');
-    // effects and the base music now, in the background; the bonus music and the win sting when first needed
-    for (const [name, e] of Object.entries(this.entries)) if (e.dir === 'sfx') this.load(name);
+    // the base music and the ambience first, then the effects; the bonus music and the win sting when first needed
     this.load('m1_base_loop').then(() => this.load('m3_win_sting'));
-    this.startBed(); // the player may have touched the page while it loaded
+    this.load('s24_cave_ambience_loop');
+    for (const [name, e] of Object.entries(this.entries)) if (e.dir === 'sfx') this.load(name);
+    if (!this.started && this.ctx.state === 'running' && this.enabled && !document.hidden) this.started = true;
+    this.startBed(); // audio may already run (allowed, or the player touched the page while it loaded)
   }
 
   add(name, entry, dir) {
@@ -94,19 +116,20 @@ class Sound {
     this.apply();
   }
 
-  /** Ambience and music, once the player has touched the page and the manifests are in. */
+  /** Ambience and music, once audio may play and the manifests are in: both rise gently from silence. */
   startBed() {
-    if (!this.started || !this.entries.s24_cave_ambience_loop) return;
+    if (!this.started || this.bed || !this.entries.s24_cave_ambience_loop) return;
+    this.bed = true;
     this.load('s24_cave_ambience_loop').then(() => {
-      if (!this.ambience) this.ambience = this.startLoop('s24_cave_ambience_loop', this.sfxBus, 1.5);
+      if (!this.ambience) this.ambience = this.startLoop('s24_cave_ambience_loop', this.sfxBus, 3);
     });
-    this.music(this.wanted, 1.5);
+    this.music(this.wanted, 3);
   }
 
   /** Muted or hidden: the whole context sleeps (loops pause and continue where they were). */
   apply() {
     if (!this.ctx) return;
-    if (this.enabled && !document.hidden && this.started) this.ctx.resume?.();
+    if (this.enabled && !document.hidden) this.ctx.resume?.().catch(() => {});
     else this.ctx.suspend?.();
   }
 
