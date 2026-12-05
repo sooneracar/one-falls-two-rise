@@ -325,3 +325,32 @@ button:not(:disabled):active { transform: scale(0.94); }
 .confirm-row { display: flex; gap: 40px; }
 .confirm-row .card-buy { width: 320px; height: 104px; margin: 0; }
 .card-buy.ghost { opacity: 0.75; }
+
+/* ---- start screen (raster art only: logo, head, wild, scatter, plates) ---- */
+#splash { flex-direction: column; gap: 26px; background: rgba(0, 0, 0, 0.8); transition: opacity 0.35s; }
+#splash.leaving { opacity: 0; }
+.splash-logo { width: 460px; filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.8)); }
+.portrait .splash-logo { width: 640px; }
+.splash-cards { display: flex; gap: 36px; }
+.portrait .splash-cards { flex-direction: column; gap: 26px; }
+.splash-card {
+  width: 500px;
+  min-height: 380px;
+  box-sizing: border-box;
+  border-style: solid;
+  border-width: 60px;
+  border-image: url(../assets/img/ui/plate_corners.webp) 215 fill / 60px stretch;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
+}
+.portrait .splash-card { width: 940px; min-height: 0; flex-direction: row; text-align: left; gap: 26px; }
+.splash-card img { width: 150px; height: 150px; object-fit: contain; flex: none; filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.7)); }
+.sc-title { font-size: 38px; font-weight: 700; letter-spacing: 2px; color: #ffd27a; text-shadow: 0 3px 0 #3b2304; margin-bottom: 8px; }
+.sc-text { font-size: 28px; line-height: 1.35; color: #f4e8c8; }
+.small .sc-text { font-size: 36px; }
+.splash-max { font-size: 52px; font-weight: 700; letter-spacing: 4px; color: #ffe6a3; text-shadow: 0 4px 0 #3b2304, 0 0 24px #ffb648; }
+.splash-go { width: 520px; height: 130px; font-size: 50px; margin: 0; animation: splash-pulse 1.6s ease-in-out infinite; }
+@keyframes splash-pulse { 50% { filter: brightness(1.35) drop-shadow(0 0 18px #ffc95a); } }

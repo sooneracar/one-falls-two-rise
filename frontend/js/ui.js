@@ -86,7 +86,7 @@ export class UI {
       });
     }
     window.addEventListener('keydown', (e) => {
-      if (e.code === 'Space' && !e.repeat && !this.spaceOff && $('buy-panel').hidden && $('replay-panel').hidden && $('info-panel').hidden) {
+      if (e.code === 'Space' && !e.repeat && !this.spaceOff && $('buy-panel').hidden && $('replay-panel').hidden && $('info-panel').hidden && $('splash').hidden) {
         e.preventDefault();
         actions.spin();
       }
@@ -253,6 +253,31 @@ export class UI {
 
   loading(text) {
     $('load-text').textContent = text;
+  }
+
+  /** Start screen: the game's three ideas and a start button; resolves when the player starts. */
+  splash() {
+    return new Promise((resolve) => {
+      $('splash').hidden = false;
+      const go = () => {
+        window.removeEventListener('keydown', key, true);
+        $('splash').classList.add('leaving');
+        setTimeout(() => {
+          $('splash').hidden = true;
+          $('splash').classList.remove('leaving');
+        }, 350);
+        resolve();
+      };
+      const key = (e) => {
+        if (e.code === 'Space' || e.code === 'Enter') {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          go();
+        }
+      };
+      window.addEventListener('keydown', key, true);
+      $('splash-go').onclick = go;
+    });
   }
 
   loaded() {

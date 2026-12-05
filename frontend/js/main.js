@@ -173,9 +173,10 @@ async function boot() {
   ui.loading('LOADING');
   scene.onLayout = (layout) => ui.fit(layout);
   window.addEventListener('resize', () => { if (!scene.app) ui.fit(); });
+  sound.init(); // music loads while the scene loads: it can already play on the start screen
   await scene.init(document.getElementById('game'));
   ui.loaded();
-  sound.init(); // loads in the background; audio starts with the first touch
+  if (!params.replay) await ui.splash(); // start screen; its tap also lets the music start
   if (params.replay) {
     try {
       await startReplay();
