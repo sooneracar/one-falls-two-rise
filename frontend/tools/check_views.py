@@ -17,12 +17,18 @@ VIEWS = [
 
 
 async def shoot(browser, url, name, w, h, out, errors):
-    for state, query, wait_after_spin in (("base", "", 0), ("buy", "", -1), ("freespins", "?demo_force=bonus", 16000)):
+    for state, query, wait_after_spin in (("splash", "", 0), ("base", "", 0), ("buy", "", -1), ("freespins", "?demo_force=bonus", 16000)):
         page = await browser.new_page(viewport={"width": w, "height": h})
         page.on("pageerror", lambda e: errors.append(f"{name}/{state}: {e}"))
         page.on("console", lambda m: errors.append(f"{name}/{state}: {m.text}") if m.type == "error" else None)
         await page.goto(url + query)
         await page.wait_for_timeout(3000)
+        if state == "splash":
+            await page.screenshot(path=os.path.join(out, f"{name}_{state}.png"))
+            await page.close()
+            continue
+        await page.click("#splash-go")  # start screen
+        await page.wait_for_timeout(500)
         if wait_after_spin > 0:
             await page.click("#btn-spin")
             await page.wait_for_timeout(wait_after_spin)

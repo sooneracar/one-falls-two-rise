@@ -121,7 +121,7 @@ export class Scene {
     skip();
   }
 
-  async init(parent) {
+  async init(parent, onProgress) {
     this.app = new Application();
     await this.app.init({
       resizeTo: window,
@@ -132,7 +132,7 @@ export class Scene {
     });
     parent.appendChild(this.app.canvas);
     const files = [...Object.values(SYMBOL_FILES), ...OTHER_FILES];
-    const loaded = await Assets.load(files.map((f) => IMG + f));
+    const loaded = await Assets.load(files.map((f) => IMG + f), (k) => onProgress && onProgress(k));
     this.tex = {};
     for (const f of files) this.tex[f] = loaded[IMG + f];
 
