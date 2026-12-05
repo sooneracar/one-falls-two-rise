@@ -138,6 +138,17 @@ class Sound {
     this.apply();
   }
 
+  /** Settings: effects (with the ambience) and music on their own. */
+  setSfx(on) {
+    this.sfxOn = on;
+    if (this.sfxBus) this.sfxBus.gain.setTargetAtTime(on ? 1 : 0, this.ctx.currentTime, 0.05);
+  }
+
+  setMusic(on) {
+    this.musicOn = on;
+    if (this.musicBus) this.musicBus.gain.setTargetAtTime(on ? 1 : 0, this.ctx.currentTime, 0.05);
+  }
+
   audible() {
     return Boolean(this.ctx && this.enabled && this.started && !document.hidden && this.ctx.state === 'running');
   }
@@ -258,6 +269,7 @@ class Sound {
   /** Lowers the music (a win sting on top), then brings it back. */
   duck(level, seconds) {
     if (!this.ctx) return;
+    if (this.musicOn === false) return;
     const g = this.musicBus.gain;
     const t = this.ctx.currentTime;
     g.cancelScheduledValues(t);
@@ -269,7 +281,7 @@ class Sound {
 
   /** The win sting (music set), on top of the ducked music. */
   sting() {
-    if (!this.audible()) return;
+    if (!this.audible() || this.musicOn === false) return;
     if (!this.decoded.get('m3_win_sting')) {
       this.load('m3_win_sting');
       return;

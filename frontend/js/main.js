@@ -7,6 +7,7 @@ import { Scene } from './scene.js';
 import { UI } from './ui.js';
 import { MICRO, formatMoney } from './format.js';
 import { sound } from './sound.js';
+import { setLanguage } from './i18n.js';
 
 const params = readParams();
 const scene = new Scene();
@@ -40,6 +41,14 @@ const ui = new UI({
     sound.setEnabled(!sound.enabled);
     ui.setSound(sound.enabled);
   },
+  setSfx: (on) => {
+    sound.setSfx(on);
+    ui.setSettings({ sfx: on });
+  },
+  setMusic: (on) => {
+    sound.setMusic(on);
+    ui.setSettings({ music: on });
+  },
   autoplay: (n) => startAuto(n),
   stopAuto: () => stopAuto(),
 });
@@ -51,6 +60,7 @@ function setTurbo(on) {
   state.turbo = on;
   scene.speed = on ? 0.4 : 1;
   ui.setTurbo(on, state.turboAllowed !== false);
+  ui.setSettings({ turbo: on, turboAvailable: state.turboAllowed !== false });
 }
 
 function spinMode(mode) {
@@ -61,6 +71,7 @@ function showBet() {
   ui.setBet(state.bet * MODE_COST[spinMode('base')]);
   ui.setPrices(state.bet * MODE_COST.bonus, state.bet * MODE_COST.super);
   ui.setBuyBet(state.bet);
+  ui.setBaseBet(state.bet);
   const i = state.levels.indexOf(state.bet);
   ui.setBetLimits(i <= 0, i >= state.levels.length - 1);
 }
@@ -103,10 +114,14 @@ async function spin(mode) {
   state.busy = true;
   ui.lock(true);
   if (mode === 'base') sound.play('s01'); // a bought feature has its own confirm sound (ui.js)
+  const started = performance.now();
   try {
     const response = await rgs.play(state.bet, real.toUpperCase());
     setBalance(response.balance);
     await playRound(response.round, state.bet, real);
+    // some jurisdictions set a minimum time per round
+    const left = (state.minRound || 0) - (performance.now() - started);
+    if (left > 0) await new Promise((r) => setTimeout(r, left));
   } catch (err) {
     ui.message(errorText(err.code));
     stopAuto();
@@ -153,6 +168,7 @@ async function startReplay() {
 }
 
 async function boot() {
+  setLanguage(params.lang, params.social);
   sound.prepare(); // a touch while the game loads already unlocks audio
   ui.loading('LOADING');
   scene.onLayout = (layout) => ui.fit(layout);
@@ -177,7 +193,10 @@ async function boot() {
     state.bet = state.levels.includes(config.defaultBetLevel) ? config.defaultBetLevel : state.levels[0];
     const jurisdiction = config.jurisdiction || {};
     state.social = Boolean(jurisdiction.socialCasino || params.social);
+    setLanguage(params.lang, state.social);
     state.turboAllowed = !jurisdiction.disabledTurbo;
+    state.minRound = Number(jurisdiction.minimumRoundDuration) || 0;
+    ui.setJurisdiction({ autoplay: !jurisdiction.disabledAutoplay, buy: !jurisdiction.disabledBuyFeature, space: !jurisdiction.disabledSpacebar });
     setTurbo(false);
     showBet();
     // an unfinished round is played out and ended first, at its own bet

@@ -1,6 +1,7 @@
 // Stake Engine RGS client (official spec: math-sdk/docs/rgs_docs/RGS.md) and bet replay.
 // Same shape as the Aether Dial adapter (authenticate / play / end-round / replay) but with the real response formats:
 // balance is {amount (millionths), currency}, the round's book events are in round.state.
+import { t } from './i18n.js';
 
 export class RGSError extends Error {
   constructor(code, message) {
@@ -9,17 +10,10 @@ export class RGSError extends Error {
   }
 }
 
-/** Plain-language text for RGS error codes (Phase 5 translates it). */
+/** Plain-language text for RGS error codes (i18n.js). */
 export function errorText(code) {
-  return {
-    ERR_IPB: 'Insufficient balance.',
-    ERR_IS: 'Your session has expired. Please reload the game.',
-    ERR_ATE: 'Your session has expired. Please reload the game.',
-    ERR_GLE: 'Gambling limit reached.',
-    ERR_LOC: 'The game is not available in your location.',
-    ERR_VAL: 'The request was not accepted. Please try again.',
-    ERR_MAINTENANCE: 'The game is under maintenance. Please try again later.',
-  }[code] || 'Connection problem. Please try again.';
+  const text = t(code);
+  return text === code ? t('ERR_OTHER') : text;
 }
 
 function normaliseUrl(url) {
