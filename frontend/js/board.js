@@ -27,6 +27,16 @@ export class Board {
     return this.cells[reel][row];
   }
 
+  snapshot() {
+    return { cells: this.cells.map((col) => col.map((c) => ({ ...c }))), pad: [...this.pad], padBottom: [...this.padBottom] };
+  }
+
+  restore(snap) {
+    this.cells = snap.cells.map((col) => col.map((c) => ({ ...c })));
+    this.pad = [...snap.pad];
+    this.padBottom = [...snap.padBottom];
+  }
+
   heads() {
     const out = [];
     for (let r = 0; r < REELS; r += 1)

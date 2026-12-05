@@ -11,6 +11,10 @@ export class UI {
     this.actions = actions; // {spin, betDown, betUp, toggleTurbo, toggleAnte, openBuy, buy(mode), autoplay(n), stopAuto}
     this.currency = 'USD';
     this.stage = $('ui-stage');
+    // images used as CSS backgrounds load when first shown: fetch them now, so the buy panel never opens blank
+    for (const f of ['bonus/buy_card_bonus', 'bonus/buy_card_super', 'bonus/bonus_end_panel', 'ui/plate_info', 'ui/plate_wide_thin']) {
+      new Image().src = `assets/img/${f}.webp`;
+    }
     this.fit();
     window.addEventListener('resize', () => this.fit());
 

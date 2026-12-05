@@ -366,7 +366,18 @@ export class Scene {
 
   async regrow(from, mults) {
     const text = mults.map(formatMult).join('  ');
-    await this.floatText(`+ ${text}`, this.eyes.x, this.eyes.y + 40, 54, 0.4);
+    // above the eyes, so it never covers the waiting heads under them
+    await this.floatText(`+ ${text}`, this.eyes.x, this.eyes.y - 80, 54, 0.4);
+  }
+
+  clearWaiting() {
+    this.waitingMults = [];
+    const tags = this.waiting;
+    gsap.to(tags, { alpha: 0, duration: 0.2 * this.speed, onComplete: () => { tags.removeChildren(); tags.alpha = 1; } });
+  }
+
+  async showBaseBoard(board) {
+    await this.drawBoard(board, true);
   }
 
   drawWaiting(mults) {
@@ -487,10 +498,10 @@ export class Scene {
     await this.banner('bonus/win_banner.webp', 'MAX WIN 50,000x', formatMoney(amountMicro, this.currency), 2.2);
   }
 
-  async finalWin(amountMicro, hundredths) {
-    // big-win banner for wins of 20x the base bet and more (Phase 3 adds tiers and count-up)
-    if (hundredths >= 2000 && hundredths < 5_000_000) {
-      await this.banner('bonus/win_banner.webp', hundredths >= 10000 ? 'MEGA WIN' : 'BIG WIN', formatMoney(amountMicro, this.currency), 1.2);
-    }
+  async finalWin(amountMicro, timesCost, hundredths) {
+    // celebration tiers against what the round cost (a bought feature costs 200x / 400x the bet), never on a loss;
+    // the max win has its own banner (Phase 3 adds count-up)
+    if (hundredths >= 5_000_000 || timesCost < 20) return;
+    await this.banner('bonus/win_banner.webp', timesCost >= 100 ? 'MEGA WIN' : 'BIG WIN', formatMoney(amountMicro, this.currency), 1.2);
   }
 }
