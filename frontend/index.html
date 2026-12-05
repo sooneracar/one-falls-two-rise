@@ -39,6 +39,12 @@
     </div>
 
     <div id="buy-panel" class="modal" hidden>
+      <div class="buy-wrap">
+      <div class="buy-bet">
+        <button id="buy-minus" class="round minus" aria-label="Lower bet"></button>
+        <div class="buy-bet-val"><span class="k">BET</span><span class="v" id="buy-bet">-</span></div>
+        <button id="buy-plus" class="round plus" aria-label="Raise bet"></button>
+      </div>
       <div class="cards">
         <div class="card bonus">
           <div class="card-title">BONUS</div>
@@ -50,6 +56,7 @@
           <div class="card-price" id="price-super">-</div>
           <button class="card-buy" data-mode="super">BUY</button>
         </div>
+      </div>
       </div>
       <button id="buy-close" class="close" aria-label="Close">×</button>
     </div>

@@ -28,6 +28,7 @@ export class Player {
     this.hadFeature = false;
     this.freeSpins = { active: false, current: 0, total: 0, feature: null };
     this.lastCut = [];
+    this.pendingWake = false;
     await this.scene.roundStart?.({ mode, cost: this.cost });
     for (let i = 0; i < events.length; i += 1) {
       const event = events[i];
@@ -49,8 +50,6 @@ export class Player {
     switch (event.type) {
       case 'reveal': {
         this.board.reveal(event);
-        this.spinWoke = false;
-        this.spinLanded = false;
         if (event.gameType === 'freegame' && !this.freeSpins.active) this.freeSpins.active = true;
         await run(s.reveal(this.board, { freeSpin: event.gameType === 'freegame', anticipation: event.anticipation }));
         break;
@@ -58,7 +57,9 @@ export class Player {
       case 'winInfo': {
         this.liveWin = Math.min(this.liveWin + event.totalWin, MAX_WIN);
         if (!quiet) this.ui.setWin(this.money(this.liveWin));
-        await run(s.showWins(event.wins, this.board, this.money(event.totalWin)));
+        // the same wins with every head counted x1: the scene shows the heads' multipliers being applied
+        const plain = event.wins.reduce((sum, w) => sum + (w.meta && w.meta.winWithoutMult !== undefined ? w.meta.winWithoutMult : w.win), 0);
+        await run(s.showWins(event.wins, this.board, this.money(event.totalWin), this.money(Math.min(plain, event.totalWin))));
         break;
       }
       case 'headCut': {
@@ -72,17 +73,17 @@ export class Player {
         break;
       }
       case 'headWake': {
-        this.spinWoke = true;
+        this.pendingWake = true;
         await run(s.wake(event.count));
         break;
       }
       case 'headLand': {
-        // first landing of a free spin without a wake before it: the heads that waited in the creature come down
-        const fromCreature = this.freeSpins.active && !this.spinWoke && !this.spinLanded;
-        this.spinLanded = true;
+        // new heads after a wake come straight from the creature; every other landing takes the tags waiting in
+        // the creature (regrown heads in the base game, the waiting heads at the start of a free spin)
+        const fromTray = !this.pendingWake;
+        this.pendingWake = false;
         this.board.landHeads(event.heads);
-        if (fromCreature && !quiet) s.clearWaiting?.();
-        await run(s.landHeads(event.heads, this.board));
+        await run(s.landHeads(event.heads, this.board, { fromTray }));
         break;
       }
       case 'headRegrow': {
@@ -90,7 +91,8 @@ export class Player {
         break;
       }
       case 'headsWaiting': {
-        await run(s.setWaiting(event.mults));
+        // before the first free spin (super bonus): the heads arrive with the feature
+        await run(s.setWaiting(event.mults, { start: this.freeSpins.current === 0 }));
         break;
       }
       case 'setWin': {
@@ -123,7 +125,7 @@ export class Player {
         break;
       }
       case 'freeSpinEnd': {
-        await run(s.freeSpinEnd(this.money(event.amount), this.freeSpins.feature));
+        await run(s.freeSpinEnd(this.money(event.amount), this.freeSpins.feature, this.money(event.amount) / this.cost));
         this.freeSpins.active = false;
         // back to the base game: the board of the spin that triggered the feature (heads stay in the feature)
         if (this.baseBoard) this.board.restore(this.baseBoard);

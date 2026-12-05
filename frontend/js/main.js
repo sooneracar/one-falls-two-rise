@@ -21,7 +21,11 @@ const state = {
 };
 
 const ui = new UI({
-  spin: () => (state.autoLeft > 0 ? stopAuto() : spin('base')),
+  spin: () => {
+    if (state.autoLeft > 0) stopAuto();
+    else if (state.busy) scene.hurry(); // Space during a round: skip the count-up or speed up the rest
+    else spin('base');
+  },
   betDown: () => changeBet(-1),
   betUp: () => changeBet(+1),
   toggleTurbo: () => setTurbo(!state.turbo),
@@ -51,6 +55,9 @@ function spinMode(mode) {
 function showBet() {
   ui.setBet(state.bet * MODE_COST[spinMode('base')]);
   ui.setPrices(state.bet * MODE_COST.bonus, state.bet * MODE_COST.super);
+  ui.setBuyBet(state.bet);
+  const i = state.levels.indexOf(state.bet);
+  ui.setBetLimits(i <= 0, i >= state.levels.length - 1);
 }
 
 function changeBet(step) {
@@ -141,6 +148,8 @@ async function startReplay() {
 
 async function boot() {
   ui.loading('LOADING');
+  scene.onLayout = (layout) => ui.fit(layout);
+  window.addEventListener('resize', () => { if (!scene.app) ui.fit(); });
   await scene.init(document.getElementById('game'));
   ui.loaded();
   if (params.replay) {

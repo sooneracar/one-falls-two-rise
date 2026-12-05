@@ -98,6 +98,12 @@ button:not(:disabled):active { transform: scale(0.94); }
 #info-bar .field { display: flex; flex-direction: column; align-items: center; min-width: 30%; }
 #info-bar .k { font-size: 26px; letter-spacing: 3px; color: #d8c48f; }
 #info-bar .v { font-size: 44px; font-weight: 700; color: #ffe6a3; text-shadow: 0 3px 0 #3b2304; white-space: nowrap; }
+#info-bar .v.bump { animation: bump 0.45s ease-out; }
+@keyframes bump {
+  0% { transform: scale(1); }
+  30% { transform: scale(1.16); text-shadow: 0 3px 0 #3b2304, 0 0 22px #ffc95a; }
+  100% { transform: scale(1); }
+}
 
 /* ---------- landscape positions */
 .landscape .round.menu { left: 40px; top: 950px; }
@@ -133,6 +139,8 @@ button:not(:disabled):active { transform: scale(0.94); }
 .small .pill .s { display: none; }
 .small .pill .t { font-size: 46px; }
 .small .buy { font-size: 46px; }
+.small .buy-bet-val .k { font-size: 30px; }
+.small .buy-bet-val .v { font-size: 60px; }
 
 /* ---------- popover, modals */
 .popover {
@@ -154,6 +162,21 @@ button:not(:disabled):active { transform: scale(0.94); }
   background: rgba(0, 0, 0, 0.72);
 }
 .modal[hidden], .popover[hidden], #toast[hidden] { display: none; }
+.buy-wrap { display: flex; flex-direction: column; align-items: center; gap: 34px; }
+.portrait .buy-wrap { gap: 40px; }
+.buy-bet { display: flex; align-items: center; gap: 26px; }
+#buy-panel .buy-bet .round { position: relative; left: auto; top: auto; flex: none; }
+.buy-bet-val {
+  width: 380px;
+  height: 104px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: url(../assets/img/ui/plate_wide_thin.webp) center / 100% 100% no-repeat;
+}
+.buy-bet-val .k { font-size: 24px; letter-spacing: 3px; color: #d8c48f; }
+.buy-bet-val .v { font-size: 46px; font-weight: 700; color: #ffe6a3; text-shadow: 0 3px 0 #3b2304; }
 .cards { display: flex; gap: 60px; }
 .portrait .cards { flex-direction: column; gap: 40px; }
 .card {

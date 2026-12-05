@@ -5,18 +5,38 @@ import { formatMoney } from './format.js';
 import { currentLayout } from './layout.js';
 
 const $ = (id) => document.getElementById(id);
+const gsap = window.gsap;
+
+/** Counts a money field up to its new value (a drop, like a bet taken from the balance, is shown at once). */
+function countField(el, box, micro, currency, emptyText) {
+  gsap.killTweensOf(box);
+  const show = (v) => {
+    el.textContent = v > 0 || !emptyText ? formatMoney(Math.round(v), currency) : emptyText;
+  };
+  if (micro <= box.v || box.v < 0) {
+    box.v = micro;
+    show(micro);
+    return;
+  }
+  const duration = Math.min(1.2, 0.35 + 0.12 * Math.log10(1 + (micro - box.v) / 10000));
+  gsap.to(box, { v: micro, duration, ease: 'power1.out', onUpdate: () => show(box.v), onComplete: () => show(micro) });
+  el.classList.remove('bump');
+  void el.offsetWidth; // restart the CSS animation
+  el.classList.add('bump');
+}
 
 export class UI {
   constructor(actions) {
     this.actions = actions; // {spin, betDown, betUp, toggleTurbo, toggleAnte, openBuy, buy(mode), autoplay(n), stopAuto}
     this.currency = 'USD';
     this.stage = $('ui-stage');
+    this.winBox = { v: 0 };
+    this.balanceBox = { v: -1 };
     // images used as CSS backgrounds load when first shown: fetch them now, so the buy panel never opens blank
     for (const f of ['bonus/buy_card_bonus', 'bonus/buy_card_super', 'bonus/bonus_end_panel', 'ui/plate_info', 'ui/plate_wide_thin']) {
       new Image().src = `assets/img/${f}.webp`;
     }
-    this.fit();
-    window.addEventListener('resize', () => this.fit());
+    this.fit(); // later fits come from the scene (main.js), which keeps the frame of a round until it ends
 
     $('btn-spin').addEventListener('click', () => actions.spin());
     $('btn-minus').addEventListener('click', () => actions.betDown());
@@ -24,6 +44,8 @@ export class UI {
     $('btn-turbo').addEventListener('click', () => actions.toggleTurbo());
     $('btn-ante').addEventListener('click', () => actions.toggleAnte());
     $('btn-buy').addEventListener('click', () => this.showBuy(true));
+    $('buy-minus').addEventListener('click', () => actions.betDown());
+    $('buy-plus').addEventListener('click', () => actions.betUp());
     $('buy-close').addEventListener('click', () => this.showBuy(false));
     $('btn-menu').addEventListener('click', () => this.message('Rules and settings arrive in a later build.'));
     for (const button of document.querySelectorAll('.card-buy[data-mode]')) {
@@ -50,8 +72,7 @@ export class UI {
     });
   }
 
-  fit() {
-    const layout = currentLayout();
+  fit(layout = currentLayout()) {
     this.stage.className = layout.orientation + (layout.small ? ' small' : '');
     this.stage.style.height = `${layout.frame.h}px`;
     this.stage.style.setProperty('--ui-shift', `${layout.uiShift}px`);
@@ -60,7 +81,7 @@ export class UI {
   }
 
   setBalance(micro) {
-    $('val-balance').textContent = formatMoney(micro, this.currency);
+    countField($('val-balance'), this.balanceBox, micro, this.currency, '');
   }
 
   setBet(micro) {
@@ -68,11 +89,27 @@ export class UI {
   }
 
   setWin(micro) {
-    $('val-win').textContent = micro > 0 ? formatMoney(micro, this.currency) : '-';
+    countField($('val-win'), this.winBox, micro, this.currency, '-');
   }
 
   setTotalWin(micro) {
     this.setWin(micro);
+  }
+
+  /** Greys out the bet buttons at the lowest and highest bet level (main bar and buy panel). */
+  setBetLimits(atMin, atMax) {
+    this.betAtMin = atMin;
+    this.betAtMax = atMax;
+    $('buy-minus').disabled = atMin;
+    $('buy-plus').disabled = atMax;
+    if (!this.busy) {
+      $('btn-minus').disabled = atMin;
+      $('btn-plus').disabled = atMax;
+    }
+  }
+
+  setBuyBet(micro) {
+    $('buy-bet').textContent = formatMoney(micro, this.currency);
   }
 
   setPrices(bonusMicro, superMicro) {
@@ -96,8 +133,12 @@ export class UI {
   }
 
   lock(busy) {
-    for (const id of ['btn-minus', 'btn-plus', 'btn-buy', 'btn-ante']) $(id).disabled = busy;
+    this.busy = busy;
+    for (const id of ['btn-buy', 'btn-ante']) $(id).disabled = busy;
+    $('btn-minus').disabled = busy || this.betAtMin;
+    $('btn-plus').disabled = busy || this.betAtMax;
     $('btn-spin').disabled = busy && !this.autoRunning;
+    document.body.classList.toggle('round-running', busy);
   }
 
   showBuy(show) {

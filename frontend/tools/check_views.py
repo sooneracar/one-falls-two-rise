@@ -17,15 +17,27 @@ VIEWS = [
 
 
 async def shoot(browser, url, name, w, h, out, errors):
-    for state, query, wait_after_spin in (("base", "", 0), ("freespins", "?demo_force=bonus", 16000)):
+    for state, query, wait_after_spin in (("base", "", 0), ("buy", "", -1), ("freespins", "?demo_force=bonus", 16000)):
         page = await browser.new_page(viewport={"width": w, "height": h})
         page.on("pageerror", lambda e: errors.append(f"{name}/{state}: {e}"))
         page.on("console", lambda m: errors.append(f"{name}/{state}: {m.text}") if m.type == "error" else None)
         await page.goto(url + query)
         await page.wait_for_timeout(3000)
-        if wait_after_spin:
+        if wait_after_spin > 0:
             await page.click("#btn-spin")
             await page.wait_for_timeout(wait_after_spin)
+        if wait_after_spin < 0:  # buy panel open, bet raised once with its own + button
+            await page.click("#btn-buy")
+            await page.click("#buy-plus")
+            await page.wait_for_timeout(300)
+            prices = await page.evaluate("[document.getElementById('buy-bet').textContent, document.getElementById('price-bonus').textContent, document.getElementById('price-super').textContent, document.getElementById('val-bet').textContent]")
+            if prices != ["$2.00", "$400.00", "$800.00", "$2.00"]:
+                errors.append(f"{name}/{state}: buy panel bet/prices {prices}")
+            box = await page.evaluate("""() => { const out = []; for (const id of ['buy-minus', 'buy-plus', 'buy-close']) { const r = document.getElementById(id).getBoundingClientRect(); out.push([id, r.left, r.top, r.right, r.bottom]); }
+              for (const e of document.querySelectorAll('.card, .buy-bet-val')) { const r = e.getBoundingClientRect(); out.push([e.className, r.left, r.top, r.right, r.bottom]); } return out; }""")
+            off = [b[0] for b in box if b[1] < 0 or b[2] < 0 or b[3] > w + 1 or b[4] > h + 1]
+            if off:
+                errors.append(f"{name}/{state}: off-screen in buy panel {off}")
         await page.screenshot(path=os.path.join(out, f"{name}_{state}.png"))
         overlap = await page.evaluate("""() => {
             const boxes = [...document.querySelectorAll('#ui-stage > button, #buy-box > button, #spin-box > button, #info-bar')]
