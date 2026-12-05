@@ -1,0 +1,452 @@
+{
+ "symbols/wild.webp": {
+  "size": [
+   512,
+   512
+  ],
+  "alpha": true,
+  "kb": 80.1,
+  "removed_specks": 10,
+  "coverage": 0.499,
+  "bbox_frac": 0.812
+ },
+ "symbols/scatter.webp": {
+  "size": [
+   512,
+   512
+  ],
+  "alpha": true,
+  "kb": 82.9,
+  "removed_specks": 0,
+  "coverage": 0.486,
+  "bbox_frac": 0.92
+ },
+ "symbols/h1_sword.webp": {
+  "size": [
+   512,
+   512
+  ],
+  "alpha": true,
+  "kb": 27.1,
+  "removed_specks": 0,
+  "coverage": 0.149,
+  "bbox_frac": 0.88
+ },
+ "symbols/h2_egg.webp": {
+  "size": [
+   512,
+   512
+  ],
+  "alpha": true,
+  "kb": 32.8,
+  "removed_specks": 0,
+  "coverage": 0.42,
+  "bbox_frac": 0.852
+ },
+ "symbols/h3_ruby.webp": {
+  "size": [
+   512,
+   512
+  ],
+  "alpha": true,
+  "kb": 42.9,
+  "removed_specks": 0,
+  "coverage": 0.409,
+  "bbox_frac": 0.88
+ },
+ "symbols/h4_chalice.webp": {
+  "size": [
+   512,
+   512
+  ],
+  "alpha": true,
+  "kb": 36.4,
+  "removed_specks": 0,
+  "coverage": 0.265,
+  "bbox_frac": 0.88
+ },
+ "symbols/l1_fang.webp": {
+  "size": [
+   512,
+   512
+  ],
+  "alpha": true,
+  "kb": 20.4,
+  "removed_specks": 0,
+  "coverage": 0.188,
+  "bbox_frac": 0.88
+ },
+ "symbols/l2_claw.webp": {
+  "size": [
+   512,
+   512
+  ],
+  "alpha": true,
+  "kb": 25.9,
+  "removed_specks": 0,
+  "coverage": 0.289,
+  "bbox_frac": 0.88
+ },
+ "symbols/l3_scale.webp": {
+  "size": [
+   512,
+   512
+  ],
+  "alpha": true,
+  "kb": 30.0,
+  "removed_specks": 0,
+  "coverage": 0.42,
+  "bbox_frac": 0.866
+ },
+ "symbols/l4_horn.webp": {
+  "size": [
+   512,
+   512
+  ],
+  "alpha": true,
+  "kb": 50.3,
+  "removed_specks": 1,
+  "coverage": 0.42,
+  "bbox_frac": 0.837
+ },
+ "scene/bg_desktop.webp": {
+  "size": [
+   1920,
+   1072
+  ],
+  "alpha": false,
+  "kb": 115.2
+ },
+ "scene/bg_desktop_bonus.webp": {
+  "size": [
+   1920,
+   1072
+  ],
+  "alpha": false,
+  "kb": 211.4
+ },
+ "scene/bg_phone.webp": {
+  "size": [
+   1080,
+   1935
+  ],
+  "alpha": false,
+  "kb": 127.9
+ },
+ "scene/bg_phone_bonus.webp": {
+  "size": [
+   1080,
+   1935
+  ],
+  "alpha": false,
+  "kb": 215.8
+ },
+ "scene/cell.webp": {
+  "size": [
+   512,
+   512
+  ],
+  "alpha": false,
+  "kb": 3.5
+ },
+ "scene/frame.webp": {
+  "size": [
+   1024,
+   1024
+  ],
+  "alpha": true,
+  "kb": 123.0,
+  "outer_left_px": 38,
+  "outer_right_px": 985,
+  "inner_left_px": 126,
+  "outer_top_px": 38,
+  "inner_top_px": 125,
+  "center_alpha_mean": 0.0,
+  "nine_slice_suggestion_px": 150
+ },
+ "creature/eyes.webp": {
+  "size": [
+   1600,
+   893
+  ],
+  "alpha": true,
+  "kb": 442.4,
+  "blend": "normal (black removed)"
+ },
+ "creature/head_strike.webp": {
+  "size": [
+   416,
+   640
+  ],
+  "alpha": true,
+  "kb": 96.1
+ },
+ "creature/neck_texture.webp": {
+  "size": [
+   1024,
+   672
+  ],
+  "alpha": false,
+  "kb": 142.5,
+  "tileable": "horizontal"
+ },
+ "fx/glass_crack.webp": {
+  "size": [
+   512,
+   512
+  ],
+  "alpha": true,
+  "kb": 135.0,
+  "blend": "normal (black removed)"
+ },
+ "fx/gold_slash.webp": {
+  "size": [
+   1280,
+   701
+  ],
+  "alpha": true,
+  "kb": 174.0,
+  "blend": "normal (black removed)"
+ },
+ "fx/mist.webp": {
+  "size": [
+   1024,
+   572
+  ],
+  "alpha": true,
+  "kb": 149.3,
+  "blend": "normal (black removed)"
+ },
+ "fx/p1_orb.webp": {
+  "size": [
+   512,
+   512
+  ],
+  "alpha": true,
+  "kb": 88.2,
+  "blend": "normal (black removed)"
+ },
+ "fx/p2_star.webp": {
+  "size": [
+   512,
+   512
+  ],
+  "alpha": true,
+  "kb": 47.7,
+  "blend": "normal (black removed)"
+ },
+ "fx/p3_dust.webp": {
+  "size": [
+   486,
+   486
+  ],
+  "alpha": true,
+  "kb": 63.5,
+  "blend": "normal (black removed)"
+ },
+ "fx/p4_ember.webp": {
+  "size": [
+   289,
+   289
+  ],
+  "alpha": true,
+  "kb": 28.4,
+  "blend": "normal (black removed)"
+ },
+ "fx/p5_sparks.webp": {
+  "size": [
+   392,
+   392
+  ],
+  "alpha": true,
+  "kb": 58.9,
+  "blend": "normal (black removed)"
+ },
+ "fx/p6_smoke.webp": {
+  "size": [
+   512,
+   512
+  ],
+  "alpha": true,
+  "kb": 84.2,
+  "blend": "normal (black removed)"
+ },
+ "fx/p7_swirl.webp": {
+  "size": [
+   512,
+   512
+  ],
+  "alpha": true,
+  "kb": 117.2,
+  "blend": "normal (black removed)"
+ },
+ "fx/p8_bloom.webp": {
+  "size": [
+   512,
+   512
+  ],
+  "alpha": true,
+  "kb": 78.1,
+  "blend": "normal (black removed)"
+ },
+ "ui/logo.webp": {
+  "size": [
+   1400,
+   643
+  ],
+  "alpha": true,
+  "kb": 341.1
+ },
+ "ui/btn_spin.webp": {
+  "size": [
+   382,
+   384
+  ],
+  "alpha": true,
+  "kb": 55.9
+ },
+ "ui/btn_plus.webp": {
+  "size": [
+   255,
+   256
+  ],
+  "alpha": true,
+  "kb": 26.4
+ },
+ "ui/btn_minus.webp": {
+  "size": [
+   255,
+   256
+  ],
+  "alpha": true,
+  "kb": 24.9
+ },
+ "ui/btn_autoplay.webp": {
+  "size": [
+   256,
+   256
+  ],
+  "alpha": true,
+  "kb": 32.3
+ },
+ "ui/btn_turbo.webp": {
+  "size": [
+   252,
+   256
+  ],
+  "alpha": true,
+  "kb": 28.6
+ },
+ "ui/btn_sound_on.webp": {
+  "size": [
+   254,
+   256
+  ],
+  "alpha": true,
+  "kb": 30.3
+ },
+ "ui/btn_sound_off.webp": {
+  "size": [
+   253,
+   256
+  ],
+  "alpha": true,
+  "kb": 28.6
+ },
+ "ui/btn_menu.webp": {
+  "size": [
+   252,
+   256
+  ],
+  "alpha": true,
+  "kb": 26.7
+ },
+ "ui/plate_info.webp": {
+  "size": [
+   1024,
+   377
+  ],
+  "alpha": true,
+  "kb": 63.2
+ },
+ "ui/plate_wide_thin.webp": {
+  "size": [
+   1024,
+   398
+  ],
+  "alpha": true,
+  "kb": 40.2
+ },
+ "ui/tag_gold.webp": {
+  "size": [
+   384,
+   206
+  ],
+  "alpha": true,
+  "kb": 20.2
+ },
+ "ui/ribbon_gold.webp": {
+  "size": [
+   768,
+   230
+  ],
+  "alpha": true,
+  "kb": 39.5
+ },
+ "ui/plate_corners.webp": {
+  "size": [
+   768,
+   483
+  ],
+  "alpha": true,
+  "kb": 65.3
+ },
+ "bonus/bonus_intro.webp": {
+  "size": [
+   1024,
+   1024
+  ],
+  "alpha": false,
+  "kb": 90.0
+ },
+ "bonus/super_intro.webp": {
+  "size": [
+   1024,
+   1024
+  ],
+  "alpha": false,
+  "kb": 125.6
+ },
+ "bonus/bonus_end_panel.webp": {
+  "size": [
+   1600,
+   817
+  ],
+  "alpha": true,
+  "kb": 258.5
+ },
+ "bonus/buy_card_bonus.webp": {
+  "size": [
+   727,
+   1024
+  ],
+  "alpha": true,
+  "kb": 170.4
+ },
+ "bonus/buy_card_super.webp": {
+  "size": [
+   702,
+   1024
+  ],
+  "alpha": true,
+  "kb": 212.6
+ },
+ "bonus/win_banner.webp": {
+  "size": [
+   1600,
+   757
+  ],
+  "alpha": true,
+  "kb": 277.8
+ }
+}

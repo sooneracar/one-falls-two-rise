@@ -5,5 +5,9 @@ the next phase file is written.
 
 | Phase | Scope | Status |
 |-------|-------|--------|
-| 1 | Math model: rules, simulation, optimisation, Engine checks (`PHASE-1-MATH.md`) | ready |
-| 2+ | Frontend (PixiJS 8 + GSAP scene, HTML UI, Aether Dial RGS adapter), animations, sound and music, bonus/buy/rules screens, social mode, every Stake view, final audit | written after Phase 1 is approved |
+| 1 | Math model: rules, simulation, weighting, Engine checks (`PHASE-1-MATH.md`) | approved 5 Dec 2026 |
+| 2 | Playable frontend core: RGS, demo mode, book player, PixiJS scene, HTML UI, every Stake view (`PHASE-2-FRONTEND.md`) | in progress |
+| 3 | Animations and effects (creature, heads, cuts, regrowth, wins, big wins, bonus intro/outro) | after Phase 2 |
+| 4 | Sound and music | after Phase 3 |
+| 5 | Menus: bonus buy, rules and paytable, settings, autoplay, social mode wording, languages | after Phase 4 |
+| 6 | Final audit (Stake approval checklist) and submission package | after Phase 5 |

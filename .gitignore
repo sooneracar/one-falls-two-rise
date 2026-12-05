@@ -4,3 +4,4 @@ math-sdk/env/
 math-sdk/games/*/library/
 math-sdk/optimization_program/target/
 .DS_Store
+frontend/node_modules/
