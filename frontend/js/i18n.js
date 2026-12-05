@@ -38,6 +38,7 @@ const EN = {
   spl3: '4 Scatters award 10 free spins and the heads stay between spins. 5 Scatters award the Super Bonus with 3 heads at x4.',
   splMax: 'MAX WIN 50,000x',
   splGo: 'PRESS TO START',
+  tapGo: 'TAP TO CONTINUE',
   ERR_IPB: 'Insufficient balance.',
   ERR_IS: 'Your session has expired. Please reload the game.',
   ERR_ATE: 'Your session has expired. Please reload the game.',

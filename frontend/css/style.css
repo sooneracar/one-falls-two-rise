@@ -262,6 +262,9 @@ button:not(:disabled):active { transform: scale(0.94); }
 }
 #load-text { font-size: max(14px, 2.6vmin); letter-spacing: 0.4em; color: #d8c48f; }
 #loading.done { display: none; }
+#loading.tap { cursor: pointer; }
+#loading.tap #load-text { font-size: max(20px, 4vmin); color: #ffe6a3; animation: tap-pulse 1.4s ease-in-out infinite; }
+@keyframes tap-pulse { 50% { opacity: 0.45; } }
 
 /* ---- Phase 5: safe area, info panel (rules / settings), buy confirmation ---- */
 #safe-probe {

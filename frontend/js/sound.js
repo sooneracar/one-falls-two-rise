@@ -149,6 +149,11 @@ class Sound {
     if (this.musicBus) this.musicBus.gain.setTargetAtTime(on ? 1 : 0, this.ctx.currentTime, 0.05);
   }
 
+  /** Audio already allowed to play (no touch needed). */
+  running() {
+    return Boolean(this.ctx && this.ctx.state === 'running');
+  }
+
   audible() {
     return Boolean(this.ctx && this.enabled && this.started && !document.hidden && this.ctx.state === 'running');
   }
