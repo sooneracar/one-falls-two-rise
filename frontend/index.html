@@ -97,10 +97,21 @@
       </div>
     </div>
 
+    <div id="splash" class="modal" hidden>
+      <img class="splash-logo" src="assets/img/ui/logo.webp" alt="ONE FALLS, TWO RISE">
+      <div class="splash-cards">
+        <div class="splash-card"><img src="assets/img/creature/head_strike.webp" alt=""><div><div class="sc-title" data-t="spl1t">HEAD WILDS</div><div class="sc-text" data-t="spl1">The creature strikes the grid with Head Wilds carrying multipliers. Multipliers on a way add up.</div></div></div>
+        <div class="splash-card"><img src="assets/img/symbols/wild.webp" alt=""><div><div class="sc-title" data-t="spl2t">ONE FALLS, TWO RISE</div><div class="sc-text" data-t="spl2">Cut a head with a win and two grow back with double the multiplier, up to x64.</div></div></div>
+        <div class="splash-card"><img src="assets/img/symbols/scatter.webp" alt=""><div><div class="sc-title" data-t="spl3t">FREE SPINS</div><div class="sc-text" data-t="spl3">4 Scatters award 10 free spins and the heads stay between spins. 5 Scatters award the Super Bonus with 3 heads at x4.</div></div></div>
+      </div>
+      <div class="splash-max" data-t="splMax">MAX WIN 50,000x</div>
+      <button id="splash-go" class="card-buy splash-go" data-t="splGo">PRESS TO START</button>
+    </div>
+
     <div id="toast" hidden></div>
   </div>
 
-  <div id="loading"><img src="assets/img/ui/logo.webp" alt="ONE FALLS, TWO RISE"><div id="load-text">LOADING</div></div>
+  <div id="loading"><img src="assets/img/ui/logo.webp" alt="ONE FALLS, TWO RISE"><div id="load-bar"><div id="load-fill"></div></div><div id="load-text">LOADING</div></div>
 
   <script type="module" src="js/main.js"></script>
 </body>

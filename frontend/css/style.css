@@ -240,12 +240,31 @@ button:not(:disabled):active { transform: scale(0.94); }
   align-items: center;
   justify-content: center;
   gap: 3vmin;
-  background: #050807;
+  background: #050807 url(../assets/img/scene/bg_desktop.webp) center / cover no-repeat;
+  box-shadow: inset 0 0 0 100vmax rgba(0, 0, 0, 0.7);
   z-index: 10;
 }
+@media (orientation: portrait) { #loading { background-image: url(../assets/img/scene/bg_phone.webp); } }
 #loading img { width: min(60vw, 70vh); }
+/* loading bar: the gold ribbon (raster) is revealed inside the plate as the game loads */
+#load-bar {
+  position: relative;
+  width: min(70vw, 80vh);
+  height: min(9vw, 10vh);
+  background: url(../assets/img/ui/plate_wide_thin.webp) center / 100% 100% no-repeat;
+}
+#load-fill {
+  position: absolute;
+  inset: 22% 6%;
+  background: url(../assets/img/ui/ribbon_gold.webp) center / 100% 100% no-repeat;
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 0.25s linear;
+}
 #load-text { font-size: max(14px, 2.6vmin); letter-spacing: 0.4em; color: #d8c48f; }
 #loading.done { display: none; }
+#loading.tap { cursor: pointer; }
+#loading.tap #load-text { font-size: max(20px, 4vmin); color: #ffe6a3; animation: tap-pulse 1.4s ease-in-out infinite; }
+@keyframes tap-pulse { 50% { opacity: 0.45; } }
 
 /* ---- Phase 5: safe area, info panel (rules / settings), buy confirmation ---- */
 #safe-probe {
@@ -325,3 +344,40 @@ button:not(:disabled):active { transform: scale(0.94); }
 .confirm-row { display: flex; gap: 40px; }
 .confirm-row .card-buy { width: 320px; height: 104px; margin: 0; }
 .card-buy.ghost { opacity: 0.75; }
+
+/* ---- start screen (raster art only: logo, head, wild, scatter, plates) ---- */
+#splash {
+  flex-direction: column;
+  gap: 26px;
+  /* covers the game completely (no ghost logo or buttons behind it): the game's own background, darkened */
+  background: #050807 url(../assets/img/scene/bg_desktop.webp) center / cover no-repeat;
+  box-shadow: inset 0 0 0 4000px rgba(0, 0, 0, 0.55);
+  transition: opacity 0.35s;
+}
+.portrait #splash { background-image: url(../assets/img/scene/bg_phone.webp); }
+#splash.leaving { opacity: 0; }
+.splash-logo { width: 460px; filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.8)); }
+.portrait .splash-logo { width: 640px; }
+.splash-cards { display: flex; gap: 36px; }
+.portrait .splash-cards { flex-direction: column; gap: 26px; }
+.splash-card {
+  width: 500px;
+  min-height: 380px;
+  box-sizing: border-box;
+  border-style: solid;
+  border-width: 60px;
+  border-image: url(../assets/img/ui/plate_corners.webp) 215 fill / 60px stretch;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
+}
+.portrait .splash-card { width: 940px; min-height: 0; flex-direction: row; text-align: left; gap: 26px; }
+.splash-card img { width: 150px; height: 150px; object-fit: contain; flex: none; filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.7)); }
+.sc-title { font-size: 38px; font-weight: 700; letter-spacing: 2px; color: #ffd27a; text-shadow: 0 3px 0 #3b2304; margin-bottom: 8px; }
+.sc-text { font-size: 28px; line-height: 1.35; color: #f4e8c8; }
+.small .sc-text { font-size: 36px; }
+.splash-max { font-size: 52px; font-weight: 700; letter-spacing: 4px; color: #ffe6a3; text-shadow: 0 4px 0 #3b2304, 0 0 24px #ffb648; }
+.splash-go { width: 520px; height: 130px; font-size: 50px; margin: 0; animation: splash-pulse 1.6s ease-in-out infinite; }
+@keyframes splash-pulse { 50% { filter: brightness(1.35) drop-shadow(0 0 18px #ffc95a); } }

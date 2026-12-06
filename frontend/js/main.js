@@ -173,9 +173,16 @@ async function boot() {
   ui.loading('LOADING');
   scene.onLayout = (layout) => ui.fit(layout);
   window.addEventListener('resize', () => { if (!scene.app) ui.fit(); });
-  await scene.init(document.getElementById('game'));
+  sound.init(); // music loads while the scene loads: it can already play on the start screen
+  ui.progress(0);
+  await scene.init(document.getElementById('game'), (k) => ui.progress(k));
+  ui.progress(1);
+  await new Promise((r) => setTimeout(r, 300)); // the full bar is seen for a moment
+  // browsers start sound only after a touch: unless they already allow it, one tap here starts the music, which then
+  // plays on the start screen and on into the game without a break
+  if (!params.replay && !sound.running()) await ui.tapToContinue();
   ui.loaded();
-  sound.init(); // loads in the background; audio starts with the first touch
+  if (!params.replay) await ui.splash(); // start screen; its tap also lets the music start
   if (params.replay) {
     try {
       await startReplay();

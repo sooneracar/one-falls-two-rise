@@ -4,7 +4,7 @@
 <head>
   <base href="../">
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <title>ONE FALLS, TWO RISE - animation lab</title>
   <link rel="icon" href="assets/img/symbols/wild.webp">
   <link rel="stylesheet" href="css/style.css">
@@ -12,14 +12,15 @@
 </head>
 <body>
   <div id="game"></div>
+  <div id="safe-probe"></div>
 
   <div id="ui-stage" class="landscape">
     <button id="btn-menu" class="round menu" aria-label="Menu"></button>
     <button id="btn-sound" class="round sound" aria-label="Sound off"></button>
 
     <div id="buy-box">
-      <button id="btn-buy" class="buy"><span>BUY BONUS</span></button>
-      <button id="btn-ante" class="pill" aria-pressed="false"><span class="t">ANTE</span><span class="s">2x bet · more heads</span></button>
+      <button id="btn-buy" class="buy"><span data-t="buyBonus">BUY BONUS</span></button>
+      <button id="btn-ante" class="pill" aria-pressed="false"><span class="t" data-t="ante">ANTE</span><span class="s" data-t="anteSub">2x bet · more heads</span></button>
     </div>
 
     <div id="spin-box">
@@ -31,13 +32,13 @@
     </div>
 
     <div id="info-bar">
-      <div class="field"><span class="k">BALANCE</span><span class="v" id="val-balance">-</span></div>
-      <div class="field"><span class="k">BET</span><span class="v" id="val-bet">-</span></div>
-      <div class="field"><span class="k">WIN</span><span class="v" id="val-win">-</span></div>
+      <div class="field"><span class="k" data-t="balance">BALANCE</span><span class="v" id="val-balance">-</span></div>
+      <div class="field"><span class="k" data-t="bet">BET</span><span class="v" id="val-bet">-</span></div>
+      <div class="field"><span class="k" data-t="win">WIN</span><span class="v" id="val-win">-</span></div>
     </div>
 
     <div id="auto-menu" class="popover" hidden>
-      <div class="title">AUTOPLAY</div>
+      <div class="title" data-t="autoplay">AUTOPLAY</div>
       <div class="row"><button data-n="10">10</button><button data-n="25">25</button><button data-n="50">50</button><button data-n="100">100</button></div>
     </div>
 
@@ -45,33 +46,68 @@
       <div class="buy-wrap">
       <div class="buy-bet">
         <button id="buy-minus" class="round minus" aria-label="Lower bet"></button>
-        <div class="buy-bet-val"><span class="k">BET</span><span class="v" id="buy-bet">-</span></div>
+        <div class="buy-bet-val"><span class="k" data-t="bet">BET</span><span class="v" id="buy-bet">-</span></div>
         <button id="buy-plus" class="round plus" aria-label="Raise bet"></button>
       </div>
       <div class="cards">
         <div class="card bonus">
-          <div class="card-title">BONUS</div>
+          <div class="card-title" data-t="bonus">BONUS</div>
           <div class="card-price" id="price-bonus">-</div>
-          <button class="card-buy" data-mode="bonus">BUY</button>
+          <button class="card-buy" data-mode="bonus" data-t="buy">BUY</button>
         </div>
         <div class="card super">
-          <div class="card-title">SUPER BONUS</div>
+          <div class="card-title" data-t="superBonus">SUPER BONUS</div>
           <div class="card-price" id="price-super">-</div>
-          <button class="card-buy" data-mode="super">BUY</button>
+          <button class="card-buy" data-mode="super" data-t="buy">BUY</button>
         </div>
       </div>
+      </div>
+      <div id="buy-confirm" hidden>
+        <div class="confirm-title" id="confirm-title">-</div>
+        <div class="confirm-text" id="confirm-text">-</div>
+        <div class="confirm-row">
+          <button id="confirm-no" class="card-buy ghost" data-t="cancel">CANCEL</button>
+          <button id="confirm-yes" class="card-buy" data-t="confirm">CONFIRM</button>
+        </div>
       </div>
       <button id="buy-close" class="close" aria-label="Close">×</button>
     </div>
 
+    <div id="info-panel" class="modal" hidden>
+      <div class="info-box">
+        <div class="tabs">
+          <button id="tab-rules" class="tab on" data-t="rules">RULES</button>
+          <button id="tab-settings" class="tab" data-t="settings">SETTINGS</button>
+        </div>
+        <div id="info-rules" class="info-body"></div>
+        <div id="info-settings" class="info-body" hidden>
+          <div class="set-row"><span data-t="sfx">SOUND EFFECTS</span><button id="set-sfx" class="toggle" aria-pressed="true"></button></div>
+          <div class="set-row"><span data-t="music">MUSIC</span><button id="set-music" class="toggle" aria-pressed="true"></button></div>
+          <div class="set-row" id="row-turbo"><span data-t="turbo">TURBO SPIN</span><button id="set-turbo" class="toggle" aria-pressed="false"></button></div>
+        </div>
+      </div>
+      <button id="info-close" class="close" aria-label="Close">×</button>
+    </div>
+
     <div id="replay-panel" class="modal" hidden>
       <div class="replay-box">
-        <div class="replay-title">BET REPLAY</div>
+        <div class="replay-title" data-t="replayTitle">BET REPLAY</div>
         <div class="replay-line" id="replay-mode">-</div>
         <div class="replay-line" id="replay-bet">-</div>
         <div class="replay-line" id="replay-spent">-</div>
-        <button id="replay-start" class="card-buy">START REPLAY</button>
+        <button id="replay-start" class="card-buy" data-t="replayStart">START REPLAY</button>
       </div>
+    </div>
+
+    <div id="splash" class="modal" hidden>
+      <img class="splash-logo" src="assets/img/ui/logo.webp" alt="ONE FALLS, TWO RISE">
+      <div class="splash-cards">
+        <div class="splash-card"><img src="assets/img/creature/head_strike.webp" alt=""><div><div class="sc-title" data-t="spl1t">HEAD WILDS</div><div class="sc-text" data-t="spl1">The creature strikes the grid with Head Wilds carrying multipliers. Multipliers on a way add up.</div></div></div>
+        <div class="splash-card"><img src="assets/img/symbols/wild.webp" alt=""><div><div class="sc-title" data-t="spl2t">ONE FALLS, TWO RISE</div><div class="sc-text" data-t="spl2">Cut a head with a win and two grow back with double the multiplier, up to x64.</div></div></div>
+        <div class="splash-card"><img src="assets/img/symbols/scatter.webp" alt=""><div><div class="sc-title" data-t="spl3t">FREE SPINS</div><div class="sc-text" data-t="spl3">4 Scatters award 10 free spins and the heads stay between spins. 5 Scatters award the Super Bonus with 3 heads at x4.</div></div></div>
+      </div>
+      <div class="splash-max" data-t="splMax">MAX WIN 50,000x</div>
+      <button id="splash-go" class="card-buy splash-go" data-t="splGo">PRESS TO START</button>
     </div>
 
     <div id="toast" hidden></div>
