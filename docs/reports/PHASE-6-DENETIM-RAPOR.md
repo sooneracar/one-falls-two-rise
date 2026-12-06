@@ -83,7 +83,7 @@ Bunlara ek olarak `XEC` para birimi eklendi ("10.00 SC").
 
 ## Gönderim paketleri
 
-GitHub reposunda **taslak release** olarak duruyor (Releases → "Aşama 6 — gönderim paketi"):
+Sohbette dosya olarak teslim edildi:
 
 - **`one-falls-two-rise-math.zip`** (350 MB): `index.json`, 4 look-up tablosu ve 4 kitap dosyası. Stake panelinde **Math** bölümüne yüklenir.
 - **`one-falls-two-rise-frontend.zip`** (14 MB): `index.html`, `css/`, `js/`, `vendor/` ve `assets/`. Stake panelinde **Frontend** bölümüne yüklenir.
@@ -92,7 +92,7 @@ GitHub reposunda **taslak release** olarak duruyor (Releases → "Aşama 6 — g
 ## Senin yapacakların
 
 1. PR'ı test et ve merge et.
-2. Release'teki iki zip'i Stake paneline yükle: önce Math, sonra Frontend.
+2. Sohbetteki iki zip'i Stake paneline yükle: önce Math, sonra Frontend.
 3. Panelden oyunu bir kez aç ve şunları dene:
    - **Spin:** gerçek oturumda play isteği (183).
    - **Kazanç sonrası yeniden yükleme:** kazanan bir turda sayfayı yenile; tur tamamlanmalı ve bahis aynı kalmalı (187).
