@@ -248,7 +248,7 @@ export class UI {
     toast.textContent = text;
     toast.hidden = false;
     clearTimeout(this.toastTimer);
-    this.toastTimer = setTimeout(() => { toast.hidden = true; }, seconds * 1000);
+    if (seconds > 0) this.toastTimer = setTimeout(() => { toast.hidden = true; }, seconds * 1000); // 0 keeps it shown
   }
 
   loading(text) {

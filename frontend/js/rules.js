@@ -61,7 +61,15 @@ export function rulesHtml({ bet, currency, social }) {
   <p>The maximum win is <b>50,000x</b> the ${B}. When a round reaches it, the round ends at once and remaining free spins are not played.</p>
 
   <h3>CONTROLS</h3>
-  <p>Spin with the spin button or the Space bar. Turbo makes animations shorter. Autoplay plays 10 to 100 spins and stops at any time with the spin button. A tap during a win count or a feature card skips it.</p>
+  <p><b>Spin</b> button or the <b>Space</b> bar: plays one round. During autoplay the spin button stops it.</p>
+  <p><b>−</b> and <b>+</b>: lower or raise the ${B} level.</p>
+  <p><b>Ante</b>: turns the ante on or off. With ante on each spin costs 2x the ${B} and heads land more often.</p>
+  <p><b>Bonus</b>: opens the bonus panel. Bonus (200x) and Super Bonus (400x) each show their price and ask for confirmation before the round starts.</p>
+  <p><b>Turbo</b>: makes animations shorter.</p>
+  <p><b>Autoplay</b>: opens a menu to choose 10 to 100 spins. Autoplay stops at any time with the spin button, and stops when the balance is too low.</p>
+  <p><b>Sound</b> button: turns all sound on or off.</p>
+  <p><b>Menu</b>: opens these rules and the settings. Settings turn sound effects and music on or off, and turbo.</p>
+  <p>A tap during a win count or a feature card skips it.</p>
 
-  <p class="note">The theoretical RTP is the long-term expected return. Malfunction voids all ${social ? 'wins' : 'pays'} and plays.</p>`;
+  <p class="note">The theoretical RTP is the long-term expected return, calculated over many plays. Malfunction voids all ${social ? 'wins' : 'pays'} and plays. A consistent internet connection is required. In the event of a disconnection, reload the game to finish any uncompleted rounds. The game display is not representative of any physical device and is for illustrative purposes only. Winnings are settled according to the amount received from the Remote Game Server and not from events within the web browser. TM and © 2026 Engine.</p>`;
 }

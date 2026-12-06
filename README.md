@@ -9,4 +9,11 @@ TessynLabs · Stake Engine slot · 6x5 ways (15,625), tumble, Head Wilds that ar
 | `.github/copilot-instructions.md` | Standing rules for the Copilot agent |
 | `math-sdk/` | Engine math SDK (engineio/math-sdk @ 141b4e8, MIT); game code goes in `math-sdk/games/one_falls_two_rise/` |
 
-Phase status: Phase 1 (math) — not started.
+| Phase | Status |
+|-------|--------|
+| 1 Math | approved |
+| 2 Frontend | approved |
+| 3 Animation | approved |
+| 4 Sound | approved |
+| 5 Menu, rules, settings + start screen | approved |
+| 6 Approval audit and upload packages | in review (`docs/reports/PHASE-6-DENETIM-RAPOR.md`) |

@@ -63,6 +63,7 @@ export class RGS {
   }
 
   async post(path, body) {
+    if (!this.live) throw new RGSError('ERR_NET', 'no session or rgs_url');
     let response;
     try {
       response = await fetch(`${this.url}${path}`, {

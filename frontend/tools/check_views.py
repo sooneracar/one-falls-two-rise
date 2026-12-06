@@ -12,6 +12,7 @@ from playwright.async_api import async_playwright
 
 VIEWS = [
     ("desktop", 1920, 1080), ("laptop", 1366, 768), ("popout_l", 1024, 576), ("popout_s", 480, 270),
+    ("review_popout_s", 400, 225), ("review_popout_l", 800, 450), ("review_mobile", 425, 812),
     ("mobile", 390, 844), ("mobile_small", 360, 640), ("landscape", 844, 390), ("landscape_small", 640, 360),
 ]
 
@@ -27,6 +28,9 @@ async def shoot(browser, url, name, w, h, out, errors):
             await page.screenshot(path=os.path.join(out, f"{name}_{state}.png"))
             await page.close()
             continue
+        if await page.locator("#loading.tap").count():  # no autoplay in headless: one tap starts the sound
+            await page.mouse.click(w // 2, h // 2)
+            await page.wait_for_timeout(800)
         await page.click("#splash-go")  # start screen
         await page.wait_for_timeout(500)
         if wait_after_spin > 0:
