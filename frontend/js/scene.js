@@ -445,7 +445,7 @@ export class Scene {
     glow.scale.set((this.cell * 1.3) / glow.texture.width);
     glow.alpha = 0;
     const tex = this.t(SYMBOL_FILES[cell.name]);
-    const size = this.cell * (cell.name === HEAD || cell.name === SCATTER ? 0.92 : 0.84);
+    const size = this.cell; // symbols fill their cell (art keeps ~3% padding)
     const art = new Sprite(tex);
     art.anchor.set(0.5);
     art.scale.set(size / tex.width);
