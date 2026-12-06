@@ -24,6 +24,7 @@ const CURRENCY = {
   PEN: { symbol: 'S/', decimals: 2, after: true },
   XGC: { symbol: 'GC', decimals: 2 },
   XSC: { symbol: 'SC', decimals: 2 },
+  XEC: { symbol: 'SC', decimals: 2 },
 };
 
 export function currencyMeta(code) {
@@ -34,9 +35,11 @@ export function currencyMeta(code) {
 export function formatMoney(micro, currency) {
   const meta = currencyMeta(currency);
   const value = micro / MICRO;
+  // an amount below the currency's normal precision (0.1x on a small bet) keeps its extra digits instead of rounding away
+  const unit = 10 ** (6 - meta.decimals);
   const text = value.toLocaleString('en-US', {
     minimumFractionDigits: meta.decimals,
-    maximumFractionDigits: meta.decimals,
+    maximumFractionDigits: micro % unit ? 6 : meta.decimals,
   });
   if (meta.after) return `${text} ${meta.symbol}`;
   if (meta.symbol === 'GC' || meta.symbol === 'SC') return `${text} ${meta.symbol}`;

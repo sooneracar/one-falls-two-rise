@@ -191,7 +191,9 @@ async function boot() {
     }
     return;
   }
-  rgs = params.sessionID && params.rgsUrl ? new RGS(params) : new DemoRGS(params);
+  // the offline demo runs only on a local dev server; a launch without a session elsewhere shows the connection error
+  const local = ['localhost', '127.0.0.1', ''].includes(location.hostname);
+  rgs = params.sessionID && params.rgsUrl ? new RGS(params) : local ? new DemoRGS(params) : new RGS(params);
   try {
     const auth = await rgs.authenticate();
     setBalance(auth.balance);
@@ -211,12 +213,21 @@ async function boot() {
       state.busy = true;
       ui.lock(true);
       const mode = String(auth.round.mode || 'base').toLowerCase();
-      await playRound(auth.round, auth.round.amount || state.bet, mode);
+      if (auth.round.amount) {
+        // the open round's bet stays selected for the next spins
+        state.bet = auth.round.amount;
+        if (!state.levels.includes(state.bet)) state.levels = [...state.levels, state.bet].sort((a, b) => a - b);
+        showBet();
+      }
+      await playRound(auth.round, state.bet, mode);
       state.busy = false;
       ui.lock(false);
     }
   } catch (err) {
-    ui.message(errorText(err.code), 10);
+    // no RGS: the game stays locked with the error shown, it never plays on as if connected
+    state.busy = true;
+    ui.lock(true);
+    ui.message(errorText(err.code), 0);
   }
 }
 
