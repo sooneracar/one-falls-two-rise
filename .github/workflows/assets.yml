@@ -21,7 +21,7 @@ jobs:
           python3 - << 'EOF'
           import os, glob
           import numpy as np
-          from PIL import Image
+          from PIL import Image, ImageEnhance, ImageFilter
 
           ALPHA_SQUARE = {
               "l1_fang": "symbols", "l2_claw": "symbols", "l3_scale": "symbols", "l4_horn": "symbols",
@@ -50,21 +50,46 @@ jobs:
               "super_intro": ("bonus", (1024, 1024)),
           }
 
-          def strip_white(im):
+          def enhance_rgba(im, brightness=1.0, contrast=1.0, color=1.0):
+              r, g, b, a = im.convert("RGBA").split()
+              rgb = Image.merge("RGB", (r, g, b))
+              if brightness != 1.0:
+                  rgb = ImageEnhance.Brightness(rgb).enhance(brightness)
+              if contrast != 1.0:
+                  rgb = ImageEnhance.Contrast(rgb).enhance(contrast)
+              if color != 1.0:
+                  rgb = ImageEnhance.Color(rgb).enhance(color)
+              return Image.merge("RGBA", (*rgb.split(), a))
+
+          def strip_white(im, is_frame=False, clear_inner_white=False):
               im = im.convert("RGBA")
               w, h = im.size
               arr = np.array(im, dtype=np.int16)
               visited = np.zeros((h, w), dtype=bool)
-              stack = [(0,0), (w-1,0), (0,h-1), (w-1,h-1), (w//2, h//2)]
+              stack = [(0,0), (w-1,0), (0,h-1), (w-1,h-1)]
+              if is_frame:
+                  for fx in (0.35, 0.45, 0.5, 0.55, 0.65):
+                      for fy in (0.35, 0.45, 0.5, 0.55, 0.65):
+                          stack.append((int(w * fx), int(h * fy)))
               while stack:
                   x, y = stack.pop()
                   if x < 0 or y < 0 or x >= w or y >= h or visited[y, x]:
                       continue
                   r, g, b, a = arr[y, x]
-                  if a < 10 or (r > 230 and g > 230 and b > 230):
+                  is_bg = a < 10 or (r > 230 and g > 230 and b > 230)
+                  if is_frame and not is_bg:
+                      if min(r, g, b) > 175 and (max(r, g, b) - min(r, g, b)) < 45:
+                          is_bg = True
+                  if is_bg:
                       visited[y, x] = True
                       arr[y, x, 3] = 0
                       stack.extend([(x+1,y),(x-1,y),(x,y+1),(x,y-1)])
+              if clear_inner_white:
+                  rgb = arr[:, :, :3]
+                  cmax = rgb.max(axis=2)
+                  cmin = rgb.min(axis=2)
+                  trapped = (cmin > 215) & ((cmax - cmin) < 25)
+                  arr[trapped, 3] = 0
               return Image.fromarray(arr.astype(np.uint8), "RGBA")
 
           for path in glob.glob("frontend/raw_assets/**/*.*", recursive=True):
@@ -76,29 +101,44 @@ jobs:
               if name in ALPHA_SQUARE:
                   folder = ALPHA_SQUARE[name]
                   out = strip_white(im)
-                  bbox = out.getbbox()
+                  bbox = out.getchannel("A").point(lambda p: 255 if p > 128 else 0).getbbox()
                   if bbox:
                       out = out.crop(bbox)
+                  out = enhance_rgba(out, brightness=1.12, contrast=1.12, color=1.28)
                   canvas = Image.new("RGBA", (512, 512), (0, 0, 0, 0))
-                  out.thumbnail((450, 450), Image.Resampling.LANCZOS)
+                  out.thumbnail((472, 472), Image.Resampling.LANCZOS)
                   canvas.paste(out, ((512 - out.width)//2, (512 - out.height)//2), out)
                   os.makedirs(f"frontend/assets/img/{folder}", exist_ok=True)
                   canvas.save(f"frontend/assets/img/{folder}/{name}.webp", "WEBP", quality=92, method=6)
 
               elif name in ALPHA_FREE:
                   folder, max_dim = ALPHA_FREE[name]
-                  out = strip_white(im)
-                  if name != "frame":
-                      bbox = out.getbbox()
-                      if bbox:
-                          out = out.crop(bbox)
-                  out.thumbnail((max_dim, max_dim), Image.Resampling.LANCZOS)
+                  is_frame = (name == "frame")
+                  is_creature = (name in ("eyes", "head_strike"))
+                  out = strip_white(im, is_frame=is_frame, clear_inner_white=is_creature)
+                  bbox = out.getchannel("A").point(lambda p: 255 if p > 128 else 0).getbbox()
+                  if bbox:
+                      out = out.crop(bbox)
+                  if is_frame:
+                      out = out.resize((1024, 860), Image.Resampling.LANCZOS)
+                  else:
+                      out.thumbnail((max_dim, max_dim), Image.Resampling.LANCZOS)
+                      if is_creature:
+                          out = enhance_rgba(out, brightness=1.06, contrast=1.08, color=1.14)
                   os.makedirs(f"frontend/assets/img/{folder}", exist_ok=True)
                   out.save(f"frontend/assets/img/{folder}/{name}.webp", "WEBP", quality=92, method=6)
 
               elif name in SOLID_MAP:
                   folder, size = SOLID_MAP[name]
                   out = im.convert("RGB").resize(size, Image.Resampling.LANCZOS)
+                  if name == "cell":
+                      out = out.filter(ImageFilter.GaussianBlur(radius=1.5))
+                      out = ImageEnhance.Brightness(out).enhance(0.38)
+                      out = ImageEnhance.Contrast(out).enhance(0.80)
+                  elif name.startswith("bg_"):
+                      out = out.filter(ImageFilter.GaussianBlur(radius=3.5))
+                      out = ImageEnhance.Brightness(out).enhance(0.55)
+                      out = ImageEnhance.Color(out).enhance(0.82)
                   os.makedirs(f"frontend/assets/img/{folder}", exist_ok=True)
                   out.save(f"frontend/assets/img/{folder}/{name}.webp", "WEBP", quality=90, method=6)
           EOF
@@ -107,5 +147,5 @@ jobs:
           git config user.name "github-actions"
           git config user.email "actions@github.com"
           git add frontend/assets/img/
-          git diff --cached --quiet || git commit -m "chore: update all 27 processed webp assets"
+          git diff --cached --quiet || git commit -m "chore: improve contrast, clean white spots, and fit frame"
           git push
