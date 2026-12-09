@@ -1,0 +1,111 @@
+name: Process Raw Assets
+on:
+  push:
+    branches: ["main"]
+    paths: ["frontend/raw_assets/**"]
+
+permissions:
+  contents: write
+
+jobs:
+  convert:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Clean alpha and convert to WebP
+        run: |
+          pip install pillow numpy
+          python3 - << 'EOF'
+          import os, glob
+          import numpy as np
+          from PIL import Image
+
+          # Şeffaf arka plan temizlenip kare 512x512 WebP yapılacaklar
+          ALPHA_SQUARE = {
+              "l1_fang": "symbols", "l2_claw": "symbols", "l3_scale": "symbols", "l4_horn": "symbols",
+              "h1_sword": "symbols", "h2_egg": "symbols", "h3_ruby": "symbols", "h4_chalice": "symbols",
+              "wild": "symbols", "scatter": "symbols",
+          }
+          # Şeffaf arka plan temizlenip orijinal oranıyla WebP yapılacaklar
+          ALPHA_FREE = {
+              "eyes": ("creature", 1600),
+              "head_strike": ("creature", 640),
+              "frame": ("scene", 1024),
+              "logo": ("ui", 1400),
+              "tag_gold": ("ui", 384),
+              "buy_card_bonus": ("bonus", 1024),
+              "buy_card_super": ("bonus", 1024),
+              "bonus_end_panel": ("bonus", 1600),
+              "win_banner": ("bonus", 1600),
+          }
+          # Şeffaflık olmadan tam kare WebP yapılacaklar
+          SOLID_MAP = {
+              "bg_desktop": ("scene", (1920, 1072)),
+              "bg_phone": ("scene", (1080, 1935)),
+              "bg_desktop_bonus": ("scene", (1920, 1072)),
+              "bg_phone_bonus": ("scene", (1080, 1935)),
+              "cell": ("scene", (512, 512)),
+              "neck_texture": ("creature", (1024, 672)),
+              "bonus_intro": ("bonus", (1024, 1024)),
+              "super_intro": ("bonus", (1024, 1024)),
+          }
+
+          def strip_white(im):
+              im = im.convert("RGBA")
+              w, h = im.size
+              arr = np.array(im, dtype=np.int16)
+              visited = np.zeros((h, w), dtype=bool)
+              stack = [(0,0), (w-1,0), (0,h-1), (w-1,h-1)]
+              while stack:
+                  x, y = stack.pop()
+                  if x < 0 or y < 0 or x >= w or y >= h or visited[y, x]:
+                      continue
+                  r, g, b, a = arr[y, x]
+                  if a < 10 or (r > 230 and g > 230 and b > 230):
+                      visited[y, x] = True
+                      arr[y, x, 3] = 0
+                      stack.extend([(x+1,y),(x-1,y),(x,y+1),(x,y-1)])
+              return Image.fromarray(arr.astype(np.uint8), "RGBA")
+
+          for path in glob.glob("frontend/raw_assets/**/*.*", recursive=True):
+              if not os.path.isfile(path):
+                  continue
+              name = os.path.splitext(os.path.basename(path))[0]
+              im = Image.open(path)
+
+              if name in ALPHA_SQUARE:
+                  folder = ALPHA_SQUARE[name]
+                  out = strip_white(im)
+                  bbox = out.getbbox()
+                  if bbox:
+                      out = out.crop(bbox)
+                  canvas = Image.new("RGBA", (512, 512), (0, 0, 0, 0))
+                  out.thumbnail((450, 450), Image.Resampling.LANCZOS)
+                  canvas.paste(out, ((512 - out.width)//2, (512 - out.height)//2), out)
+                  os.makedirs(f"frontend/assets/img/{folder}", exist_ok=True)
+                  canvas.save(f"frontend/assets/img/{folder}/{name}.webp", "WEBP", quality=92, method=6)
+
+              elif name in ALPHA_FREE:
+                  folder, max_dim = ALPHA_FREE[name]
+                  out = strip_white(im)
+                  if name != "frame":
+                      bbox = out.getbbox()
+                      if bbox:
+                          out = out.crop(bbox)
+                  out.thumbnail((max_dim, max_dim), Image.Resampling.LANCZOS)
+                  os.makedirs(f"frontend/assets/img/{folder}", exist_ok=True)
+                  out.save(f"frontend/assets/img/{folder}/{name}.webp", "WEBP", quality=92, method=6)
+
+              elif name in SOLID_MAP:
+                  folder, size = SOLID_MAP[name]
+                  out = im.convert("RGB").resize(size, Image.Resampling.LANCZOS)
+                  os.makedirs(f"frontend/assets/img/{folder}", exist_ok=True)
+                  out.save(f"frontend/assets/img/{folder}/{name}.webp", "WEBP", quality=90, method=6)
+          EOF
+      - name: Commit processed assets
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add frontend/assets/img/**/*.webp
+          git diff --cached --quiet || git commit -m "chore: update processed webp assets"
+          git push
