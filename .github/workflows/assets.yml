@@ -55,7 +55,7 @@ jobs:
               w, h = im.size
               arr = np.array(im, dtype=np.int16)
               visited = np.zeros((h, w), dtype=bool)
-              stack = [(0,0), (w-1,0), (0,h-1), (w-1,h-1)]
+              stack = [(0,0), (w-1,0), (0,h-1), (w-1,h-1), (w//2, h//2)]
               while stack:
                   x, y = stack.pop()
                   if x < 0 or y < 0 or x >= w or y >= h or visited[y, x]:
