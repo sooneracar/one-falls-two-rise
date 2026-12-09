@@ -13,26 +13,81 @@
   <div id="safe-probe"></div>
 
   <div id="ui-stage" class="landscape">
-    <button id="btn-menu" class="round menu" aria-label="Menu"></button>
-    <button id="btn-sound" class="round sound" aria-label="Sound off"></button>
+    <div id="bet-dock" aria-hidden="true"></div>
+
+    <button id="btn-menu" class="round menu" aria-label="Menu">
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+      </svg>
+    </button>
+
+    <button id="btn-sound" class="round sound" aria-label="Sound off">
+      <svg class="ico ico-on" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M11 5L6 9H3v6h3l5 4V5z" fill="currentColor"/>
+        <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <svg class="ico ico-off" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M11 5L6 9H3v6h3l5 4V5z" fill="currentColor"/>
+        <path d="M16 9l6 6M22 9l-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+      </svg>
+    </button>
 
     <div id="buy-box">
-      <button id="btn-buy" class="buy"><span data-t="buyBonus">BUY BONUS</span></button>
-      <button id="btn-ante" class="pill" aria-pressed="false"><span class="t" data-t="ante">ANTE</span><span class="s" data-t="anteSub">2x bet · more heads</span></button>
+      <button id="btn-buy" class="buy">
+        <span class="buy-kicker">FEATURE</span>
+        <span class="buy-main" data-t="buyBonus">BUY BONUS</span>
+      </button>
+      <button id="btn-ante" class="pill" aria-pressed="false">
+        <span class="ante-led" aria-hidden="true"></span>
+        <span class="ante-copy">
+          <span class="t" data-t="ante">ANTE</span>
+          <span class="s" data-t="anteSub">2x bet · more heads</span>
+        </span>
+      </button>
     </div>
 
     <div id="spin-box">
-      <button id="btn-minus" class="round minus" aria-label="Lower bet"></button>
-      <button id="btn-spin" class="spin" aria-label="Spin"><span id="auto-left"></span></button>
-      <button id="btn-plus" class="round plus" aria-label="Raise bet"></button>
-      <button id="btn-turbo" class="round turbo" aria-label="Turbo" aria-pressed="false"></button>
-      <button id="btn-auto" class="round auto" aria-label="Autoplay"></button>
+      <button id="btn-minus" class="round minus" aria-label="Lower bet">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6 12h12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+        </svg>
+      </button>
+
+      <button id="btn-spin" class="spin" aria-label="Spin">
+        <span class="spin-ring" aria-hidden="true"></span>
+        <svg class="ico-spin" viewBox="0 0 64 64" aria-hidden="true">
+          <path d="M32 13a19 19 0 1 1-16.4 9.5" fill="none" stroke="currentColor" stroke-width="5.2" stroke-linecap="round"/>
+          <polygon points="31,4 45,13 31,22" fill="currentColor"/>
+        </svg>
+        <span id="auto-left"></span>
+      </button>
+
+      <button id="btn-plus" class="round plus" aria-label="Raise bet">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 6v12M6 12h12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+        </svg>
+      </button>
+
+      <button id="btn-turbo" class="round turbo" aria-label="Turbo" aria-pressed="false">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+          <polygon points="13 2 4 14 11 14 10 22 20 10 13 10 13 2" fill="currentColor"/>
+        </svg>
+      </button>
+
+      <button id="btn-auto" class="round auto" aria-label="Autoplay">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M17 2l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M3 11V9a4 4 0 0 1 4-4h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M7 22l-4-4 4-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M21 13v2a4 4 0 0 1-4 4H3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
+      </button>
     </div>
 
     <div id="info-bar">
-      <div class="field"><span class="k" data-t="balance">BALANCE</span><span class="v" id="val-balance">-</span></div>
-      <div class="field"><span class="k" data-t="bet">BET</span><span class="v" id="val-bet">-</span></div>
-      <div class="field"><span class="k" data-t="win">WIN</span><span class="v" id="val-win">-</span></div>
+      <div class="field field-balance"><span class="k" data-t="balance">BALANCE</span><span class="v" id="val-balance">-</span></div>
+      <div class="field field-bet"><span class="k" data-t="bet">BET</span><span class="v" id="val-bet">-</span></div>
+      <div class="field field-win"><span class="k" data-t="win">WIN</span><span class="v" id="val-win">-</span></div>
     </div>
 
     <div id="auto-menu" class="popover" hidden>
@@ -42,23 +97,27 @@
 
     <div id="buy-panel" class="modal" hidden>
       <div class="buy-wrap">
-      <div class="buy-bet">
-        <button id="buy-minus" class="round minus" aria-label="Lower bet"></button>
-        <div class="buy-bet-val"><span class="k" data-t="bet">BET</span><span class="v" id="buy-bet">-</span></div>
-        <button id="buy-plus" class="round plus" aria-label="Raise bet"></button>
-      </div>
-      <div class="cards">
-        <div class="card bonus">
-          <div class="card-title" data-t="bonus">BONUS</div>
-          <div class="card-price" id="price-bonus">-</div>
-          <button class="card-buy" data-mode="bonus" data-t="buy">BUY</button>
+        <div class="buy-bet">
+          <button id="buy-minus" class="round minus" aria-label="Lower bet">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
+          </button>
+          <div class="buy-bet-val"><span class="k" data-t="bet">BET</span><span class="v" id="buy-bet">-</span></div>
+          <button id="buy-plus" class="round plus" aria-label="Raise bet">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
+          </button>
         </div>
-        <div class="card super">
-          <div class="card-title" data-t="superBonus">SUPER BONUS</div>
-          <div class="card-price" id="price-super">-</div>
-          <button class="card-buy" data-mode="super" data-t="buy">BUY</button>
+        <div class="cards">
+          <div class="card bonus">
+            <div class="card-title" data-t="bonus">BONUS</div>
+            <div class="card-price" id="price-bonus">-</div>
+            <button class="card-buy" data-mode="bonus" data-t="buy">BUY</button>
+          </div>
+          <div class="card super">
+            <div class="card-title" data-t="superBonus">SUPER BONUS</div>
+            <div class="card-price" id="price-super">-</div>
+            <button class="card-buy" data-mode="super" data-t="buy">BUY</button>
+          </div>
         </div>
-      </div>
       </div>
       <div id="buy-confirm" hidden>
         <div class="confirm-title" id="confirm-title">-</div>
@@ -113,6 +172,32 @@
 
   <div id="loading"><img src="assets/img/ui/logo.webp" alt="ONE FALLS, TWO RISE"><div id="load-bar"><div id="load-fill"></div></div><div id="load-text">LOADING</div></div>
 
+  <script>
+    (() => {
+      const IDS = ['val-balance', 'val-bet', 'val-win', 'buy-bet'];
+      const fit = (el) => {
+        if (!el || !el.clientWidth) return;
+        el.style.fontSize = '';
+        let fs = parseFloat(getComputedStyle(el).fontSize) || 38;
+        const min = Math.max(18, fs * 0.52);
+        let guard = 0;
+        while (el.scrollWidth > el.clientWidth && fs > min && guard++ < 40) {
+          fs -= 1;
+          el.style.fontSize = fs + 'px';
+        }
+      };
+      const run = () => IDS.forEach((id) => fit(document.getElementById(id)));
+      const mo = new MutationObserver(() => requestAnimationFrame(run));
+      window.addEventListener('DOMContentLoaded', () => {
+        IDS.forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) mo.observe(el, { childList: true, characterData: true, subtree: true });
+        });
+        run();
+      });
+      window.addEventListener('resize', run);
+    })();
+  </script>
   <script type="module" src="js/main.js"></script>
 </body>
 </html>
