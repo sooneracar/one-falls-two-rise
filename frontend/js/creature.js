@@ -149,6 +149,7 @@ export class Creature {
       return b;
     });
     this.eyes.addChild(this.rootMist, art, ...this.blooms);
+    if (gsap) gsap.to(art, { y: -4, alpha: 0.92, duration: 2.1, repeat: -1, yoyo: true, ease: 'sine.inOut' });
     eyesLayer.addChild(this.eyes);
     this.nextBlink = rand(3, 6);
     this.drawTray(this.tray.map((t) => t.mult));

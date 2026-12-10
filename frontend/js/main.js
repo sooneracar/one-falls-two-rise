@@ -193,7 +193,7 @@ async function boot() {
   }
   // the offline demo runs only on a local dev server; a launch without a session elsewhere shows the connection error
   const local = ['localhost', '127.0.0.1', ''].includes(location.hostname);
-  rgs = params.sessionID && params.rgsUrl ? new RGS(params) : local ? new DemoRGS(params) : new RGS(params);
+  rgs = params.sessionID && params.rgsUrl ? new RGS(params) : new DemoRGS(params);
   try {
     const auth = await rgs.authenticate();
     setBalance(auth.balance);

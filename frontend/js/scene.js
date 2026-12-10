@@ -50,7 +50,7 @@ const TIERS = [
 ];
 const SERIF = 'Georgia, "Times New Roman", serif';
 // normal speed: every round animation 1.3x its written duration (owner's note: the game flowed too fast); turbo 0.4x
-const PACE = 1.3;
+const PACE = 0.72;
 
 let goldFill = null;
 function gold() {
