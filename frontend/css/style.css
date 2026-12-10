@@ -717,3 +717,22 @@ button:not(:disabled):active { transform: scale(0.93); }
 .splash-max { font-family: var(--font-display); font-size: 50px; font-weight: 700; letter-spacing: 4px; color: var(--gold-hi); text-shadow: 0 4px 0 #3b2304, 0 0 24px #ffb648; }
 .splash-go { width: 480px; height: 112px; font-size: 40px; margin: 0; animation: splash-pulse 1.6s ease-in-out infinite; }
 @keyframes splash-pulse { 50% { filter: brightness(1.22) drop-shadow(0 0 18px #ffc95a); } }
+
+/* === PHASE 3 UI POLISH === */
+.pill { padding: 0 22px 0 28px !important; gap: 24px !important; }
+.pill .ante-led { flex-shrink: 0; }
+.card-title, .card-price {
+  color: #ffe9a8 !important;
+  background: rgba(16, 9, 4, 0.80);
+  border: 1px solid rgba(229, 179, 79, 0.55);
+  border-radius: 12px;
+  padding: 4px 20px;
+  text-shadow: 0 2px 6px #000, 0 0 12px #000 !important;
+}
+#buy-confirm {
+  background: rgba(14, 9, 5, 0.94);
+  border: 2px solid #d4a146;
+  border-radius: 22px;
+  padding: 36px 44px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85);
+}

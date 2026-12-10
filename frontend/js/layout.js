@@ -16,8 +16,8 @@ export const FRAMES = {
   portrait: {
     w: 1080,
     h: 1920,
-    logo: { x: 260, y: 34, w: 560 },
-    eyes: { cx: 540, cy: 310, w: 530 },
+    logo: { x: 290, y: 26, w: 500 },
+    eyes: { cx: 540, cy: 335, w: 520 },
     waiting: { cx: 540, y: 462, gap: 150, scale: 0.48 },
     board: { x: 60, y: 540, cell: 160 },
     counter: { cx: 540, cy: 150, w: 600, hidesLogo: true },
@@ -53,7 +53,7 @@ export function currentLayout(width = window.innerWidth, height = window.innerHe
     const h = Math.round(Math.min(2400, Math.max(1920, (1080 * height) / width)));
     extra = h - 1920;
     const down = (spec) => ({ ...spec, cy: spec.cy !== undefined ? spec.cy + extra * 0.4 : undefined, y: spec.y !== undefined ? spec.y + extra * 0.4 : undefined });
-    frame = { ...base, h, eyes: down(base.eyes), waiting: down(base.waiting), board: down(base.board), banner: down(base.banner) };
+    frame = { ...base, h, logo: down(base.logo), eyes: down(base.eyes), waiting: down(base.waiting), board: down(base.board), banner: down(base.banner) };
   }
   const scale = Math.min(width / frame.w, height / frame.h);
   return {

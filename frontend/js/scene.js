@@ -591,8 +591,9 @@ export class Scene {
     glow.blendMode = 'add';
     glow.tint = 0x7dffa8;
     glow.position.set(x, cy);
-    glow.scale.set((this.cell * 1.9) / glow.texture.width, (this.gridH * 1.35) / glow.texture.height);
+    glow.scale.set((this.cell * 1.55) / glow.texture.width, (this.gridH * 0.96) / glow.texture.height);
     glow.alpha = 0;
+    glow.mask = this.symbolLayer.mask;
     this.tileLayer.addChild(glow);
     A.timeline({ onComplete: () => glow.destroy() })
       .to(glow, { alpha: 0.95, duration: 0.18 })

@@ -37,9 +37,10 @@ export function formatMoney(micro, currency) {
   const value = micro / MICRO;
   // an amount below the currency's normal precision (0.1x on a small bet) keeps its extra digits instead of rounding away
   const unit = 10 ** (6 - meta.decimals);
-  const text = value.toLocaleString('en-US', {
+  const snapped = Math.round(micro / unit) * unit;
+  const text = (snapped / MICRO).toLocaleString('en-US', {
     minimumFractionDigits: meta.decimals,
-    maximumFractionDigits: micro % unit ? 6 : meta.decimals,
+    maximumFractionDigits: meta.decimals,
   });
   if (meta.after) return `${text} ${meta.symbol}`;
   if (meta.symbol === 'GC' || meta.symbol === 'SC') return `${text} ${meta.symbol}`;
